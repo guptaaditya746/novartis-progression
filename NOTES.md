@@ -113,14 +113,25 @@ Rebuild with `python scripts/run_experiments.py {baseline,models,pretrained}`. P
 
 `family_blend` = Cox + XGBoost Cox + forest + AFT + pairwise, equal weights, fixed before seeing any score.
 
-- **The equal-weight blend is best on both tests.** Different models make different mistakes, and averaging cancels some.
+- **The equal-weight blend is best on both tests among these models** (TabPFN in 6c beats it on CV only). Different models make different mistakes, and averaging cancels some.
 - **Good on CV does not mean good under shift.** XGBoost, AFT and the forest beat Cox on random folds but lose to it on the shift tests.
 - **Why:** trained on de novo patients and tested on recurrent ones, linear models keep 0.60-0.61 (Cox, pairwise, DeepSurv) while trees drop to 0.56-0.57. A likely reason: trees cannot extrapolate to feature values they never saw.
 - **Neural nets do not help here.** DeepSurv matches Cox at best; DeepHit is worse. Expected with 1,146 patients.
 
 ### 6c. Pretrained models
 
-Running (slow on CPU). Results go here.
+| Model | CV | vs Cox | Folds won | Shift | vs Cox | Tests won |
+|---|---:|---:|---:|---:|---:|---:|
+| cox | 0.6306 | +0.0000 | 0/15 | 0.6099 | +0.0000 | 0/6 |
+| survivalpfn | 0.6219 | -0.0087 | 3/15 | 0.6041 | -0.0058 | 3/6 |
+| tabpfn_martingale | 0.6435 | +0.0129 | 13/15 | 0.6028 | -0.0071 | 3/6 |
+| family_blend+survivalpfn | 0.6406 | +0.0100 | 13/15 | 0.6148 | +0.0049 | 5/6 |
+
+- **TabPFN v2 has the best CV of any single model (0.6435, 13/15 folds) but falls below Cox under shift.** The same trap as the trees, only stronger.
+- **SurvivalPFN is weaker than Cox on both tests,** even though it was designed for censored data. We used it as is, without tuning.
+- **Adding SurvivalPFN to the blend changes nothing:** CV -0.0005, shift +0.0002.
+- **Cost:** this run took 11 minutes on CPU, against 2.5 minutes for all 13 models in 6b.
+- **Not tested yet:** TabPFN inside the blend. It is the obvious next experiment.
 
 **Be careful:** scores vary by about 0.03 between folds, folds overlap, and there are only 6 shift tests. Treat gaps under 0.005 as unproven. The shift groups are a rough stand-in, not the real trial.
 
@@ -210,7 +221,7 @@ Answer out loud in under 90 seconds, then write your version.
    > *your answer*
 14. What does DeepSurv change compared with Cox? What does DeepHit no longer assume?
    > *your answer*
-15. How can a pretrained model predict on your table without training on it?
+15. How can a pretrained model predict on your table without training on it? Ours had the best CV: why not simply ship it?
    > *your answer*
 16. Why fix the number of epochs instead of keeping the best validation epoch?
    > *your answer*

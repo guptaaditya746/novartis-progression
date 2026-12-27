@@ -1,0 +1,5 @@
+,cv,cv_std,cv_vs_ref,cv_won,shift,shift_vs_ref,shift_won
+cox | history+ecog,0.63059,0.0305,0.0,0,0.60991,0.0,0
+survivalpfn | history+ecog,0.62192,0.02842,-0.00867,3,0.6041,-0.00582,3
+tabpfn_martingale | history+ecog,0.64353,0.03451,0.01294,13,0.60281,-0.0071,3
+family_blend+survivalpfn | history+ecog,0.64063,0.03253,0.01004,13,0.61478,0.00487,5

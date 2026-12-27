@@ -11,6 +11,7 @@ Built for the Kaggle competition [Novartis - Breast Cancer Progression Predictio
 |---|---:|---:|---:|
 | Cox (reference) | 0.631 | 0.610 | |
 | Cox + XGBoost | 0.638 | 0.613 | 0.69 |
+| TabPFN v2 | 0.644 | 0.603 | |
 | **Five-family blend** | **0.641** | **0.615** | not submitted |
 
 C-index; 0.5 is random. Training has registry patients only, while half the Kaggle score comes from clinical-trial patients,
