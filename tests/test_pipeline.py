@@ -9,7 +9,7 @@ from novartis.data import DAY_COLUMNS, ID, drop_invalid_rows, validate
 from novartis.explain import permutation_importance, shap_values
 from novartis.features import baseline_last_change
 from novartis.metric import cindex, competition_score
-from novartis.models import PairwiseRidge, horizon_weights, RidgeCox, XGBCox, cox_loss, martingale_residuals, pairwise_loss
+from novartis.models import PairwiseRidge, RidgeCox, XGBCox, cox_loss, horizon_weights, martingale_residuals, pairwise_loss
 from novartis.neural import deephit_loss, torch_cox_loss
 from novartis.validation import group_splits
 

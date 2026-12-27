@@ -2,7 +2,7 @@
 
 The one file to follow. Work top to bottom, tick boxes, and write answers in your own words.
 
-**Now:** models steps 1-6 built, explainability done, best public score 0.70 · **Next:** engineering (tracking, API, Docker, CI)
+**Now:** models steps 1-6 built, explainability done, best public score 0.70 · engineering in place · **Next:** mock interview, then better features
 **Deadlines (23:59 UTC):** join/merge 11 Mar 2027 · final submission 18 Mar 2027 · 3 submissions per day
 
 ## 1. The problem in five lines
@@ -28,7 +28,7 @@ The one file to follow. Work top to bottom, tick boxes, and write answers in you
 
 ## 3. Reading path (no code running needed)
 
-For each one, write three lines in section 10: what they did, why, and one thing you doubt.
+For each one, write three lines in section 11: what they did, why, and one thing you doubt.
 
 ### Discussions
 - [ ] [What Are We Generalizing To?](https://www.kaggle.com/competitions/novartis-breastcancer/discussion/772141): should you trust local validation or the leaderboard? Read this first.
@@ -233,7 +233,45 @@ Everything is measured on held-out patients, averaged over 5 folds, and only sum
 - `METALOC4` and `RECSTATUS2` are masked. Report them as codes and never guess what they stand for (competition rule).
 - All of this describes registry patients. It may differ in the trial.
 
-## 9. Interview questions from this stage
+## 9. Engineering
+
+| Part | Where | What it does |
+|---|---|---|
+| CI | `.github/workflows/ci.yml` | On every push: lint, tests, build the Docker image, start it, score one patient |
+| Made-up patients | `synthetic.py` | Same columns as the real data, no real record. CI never sees competition data |
+| Tracking | `tracking.py` | Every experiment run goes into a local MLflow database |
+| Serving | `serving.py`, `api.py`, `Dockerfile` | Scores patients over HTTP with the five-family blend, without TabPFN |
+| Drift | `drift.py` | PSI per feature: do new patients look like the training patients? |
+
+### Three design decisions to be able to defend
+1. **A patient's score must not depend on who else is in the request.** The Kaggle blend ranks patients against each other, so one patient alone would always get the same score. The API gives a percentile within the training population instead, and a test checks that scoring alone and in a group agree.
+2. **One feature function for training and serving.** The API rebuilds the training tables and calls the same `build_features`. This prevents training-serving skew, one of the most common production bugs.
+3. **Reject the future.** Any record after day 99 gets HTTP 422, and so does a misspelt field. Silent errors are worse than loud ones.
+
+### Does the drift alarm work? (`python scripts/check_drift.py`)
+
+| New patients | Features on alert | Largest PSI |
+|---|---:|---:|
+| De novo (trained on recurrent) | 11 of 38 | 10.5 |
+| Recurrent (trained on de novo) | 8 | 4.7 |
+| Age 70+ / under 70 | 2 / 1 | 9.8 / 1.2 |
+| ECOG 0 / 1+ | 3 / 3 | 1.1 / 10.1 |
+| 400 random patients, repeated 200 times | 0 every time | 0.03 on average |
+
+- It catches every group change and never raised a false alarm on random patients.
+- Part of this is easy by design: the age groups differ in age. The de novo split is the real demonstration, because many other features move with it.
+- **Limit:** drift says the patients changed, not that the predictions got worse. That needs outcomes, which arrive months later.
+
+### Speed
+One patient takes about 150 ms and 1,000 take about 230 ms (local Docker, laptop CPU). Most of it is fixed overhead, so batching pays off.
+The first version took 277 ms: the tree model started worker threads just to score a single row.
+
+### Known gaps
+- Percentiles use training patients' own predictions, which are slightly over-confident. Out-of-fold predictions would be cleaner.
+- No login, rate limit or request logging, so do not put this on the internet as it is.
+- The image is about 800 MB, partly because XGBoost brings an NVIDIA library we do not use.
+
+## 10. Interview questions from this stage
 
 Answer out loud in under 90 seconds, then write your version.
 
@@ -276,16 +314,26 @@ Answer out loud in under 90 seconds, then write your version.
    > *your answer*
 19. How would you check that an explanation is actually right?
    > *your answer*
+20. Your model ranks patients within a batch. What breaks when you put it behind an API?
+   > *your answer*
+21. What is training-serving skew, and how did you prevent it?
+   > *your answer*
+22. Outcomes arrive months later. How do you monitor the model until then?
+   > *your answer*
+23. How do you test an ML pipeline in CI when the data is confidential?
+   > *your answer*
+24. A single prediction is slow. How do you find out why?
+   > *your answer*
 
 **Code to explain line by line:** `cindex` in `metric.py`, then `cox_loss`, `martingale_residuals` and `pairwise_loss` in `models.py`.
 
-## 10. My reading notes
+## 11. My reading notes
 
 | Date | Resource | What they did and why | What I doubt |
 |---|---|---|---|
 | | | | |
 
-## 11. Roadmap
+## 12. Roadmap
 
 - [x] Stage 1: data checks, features, metric, tests, first baseline
 - [x] First submission: offline Kaggle notebook, ranked inside each study (public 0.69)
@@ -294,4 +342,5 @@ Answer out loud in under 90 seconds, then write your version.
 - [x] Second submission: five-family blend + TabPFN (public 0.70)
 - [ ] Improve: tune, add features that survive shift
 - [x] Stage 4: explainability, comparing six approaches (section 8)
-- [ ] Stage 5: engineering (MLflow, FastAPI, Docker, CI, drift checks)
+- [x] Stage 5: engineering (MLflow, FastAPI, Docker, CI, drift checks), section 9
+- [ ] Mock interviews on every section

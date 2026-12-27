@@ -17,6 +17,7 @@ import pandas as pd
 from novartis import foundation, models, neural
 from novartis.data import load_split
 from novartis.features import build_features, feature_sets
+from novartis.tracking import log_stage
 from novartis.validation import fold_scores, folds, group_splits
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -99,6 +100,7 @@ def main(stage):
     print(table.round(4).to_string())
     table.round(5).to_csv(ROOT / f"reports/{stage}_summary.csv")
     scores.round(5).to_csv(ROOT / f"reports/{stage}_scores.csv")
+    log_stage(stage)
 
 
 if __name__ == "__main__":

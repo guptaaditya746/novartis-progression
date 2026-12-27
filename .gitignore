@@ -10,3 +10,6 @@ __pycache__/
 *token*
 *.egg-info/
 resources/
+artifacts/
+mlflow.db
+mlartifacts/

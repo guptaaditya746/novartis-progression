@@ -1,0 +1,53 @@
+{
+  "patients": [
+    {
+      "age_group": 3,
+      "stage_initial": 4,
+      "stage_initial_day": -900,
+      "menopausal_status": 2,
+      "grade": 2,
+      "metastatic": 1,
+      "locally_advanced": 0,
+      "metaloc": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "recstatus": [
+        1,
+        null,
+        0
+      ],
+      "therapy": [
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "ecog_visits": [
+        {
+          "day": 0,
+          "ecog": 0
+        },
+        {
+          "day": 60,
+          "ecog": 1
+        }
+      ],
+      "prior_drugs": [
+        {
+          "drug_class": 2,
+          "start_day": -800,
+          "end_day": -300,
+          "setting": 1,
+          "stop_reason": 1
+        }
+      ],
+      "prior_surgeries": 1
+    }
+  ]
+}

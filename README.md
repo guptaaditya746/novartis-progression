@@ -1,5 +1,7 @@
 # Novartis progression
 
+[![CI](https://github.com/guptaaditya746/novartis-progression/actions/workflows/ci.yml/badge.svg)](https://github.com/guptaaditya746/novartis-progression/actions/workflows/ci.yml)
+
 Ranking breast cancer patients by risk of earlier progression, from their first 99 days of treatment.
 Built for the Kaggle competition [Novartis - Breast Cancer Progression Prediction](https://www.kaggle.com/competitions/novartis-breastcancer).
 
@@ -29,7 +31,7 @@ Five features carry most of the signal: 0.630 with five, 0.638 with all 38. Deta
 ## Run it
 
 ```bash
-uv venv && uv pip install -e ".[dev]"
+uv venv && uv pip install -e ".[dev,serve,experiments]"
 kaggle competitions download -c novartis-breastcancer -p data/raw && unzip data/raw/*.zip -d data/raw
 .venv/bin/pytest -q
 .venv/bin/python scripts/run_experiments.py models      # about 2.5 minutes on 12 threads
@@ -45,6 +47,21 @@ kaggle models variations versions download prior-labsai/tabpfn-v2-models/other/d
 kaggle datasets download leoprovorov/survivalpfn-v01-offline -p resources/models/survivalpfn --unzip
 ```
 
+## Serve it
+
+```bash
+.venv/bin/python scripts/train_model.py              # add --synthetic to try it without the data
+docker build -t novartis-api .
+docker run -p 8000:8000 -v "$PWD/artifacts:/models:ro" novartis-api
+curl localhost:8000/predict -H 'content-type: application/json' -d @examples/patient.json
+```
+
+`/predict` returns risk as a percentile of the training patients, `/drift` compares 100 or more patients with the training data,
+and `/docs` shows the full API. Research demo only, not a medical device.
+
+Browse the experiments with `.venv/bin/mlflow ui --backend-store-uri sqlite:///mlflow.db`
+(fill it from the saved reports with `python -m novartis.tracking baseline models pretrained candidates`).
+
 ## Layout
 
 | Path | What it does |
@@ -57,6 +74,10 @@ kaggle datasets download leoprovorov/survivalpfn-v01-offline -p resources/models
 | `src/novartis/foundation.py` | TabPFN v2 and SurvivalPFN wrappers |
 | `src/novartis/explain.py` | Six explanation methods: Cox, permutation, SHAP, LIME, Captum, EBM |
 | `src/novartis/validation.py` | Shared random folds and group-shift tests |
+| `src/novartis/serving.py`, `api.py` | Single-patient scoring and the HTTP API |
+| `src/novartis/drift.py` | Checks whether new patients differ from the training patients |
+| `src/novartis/tracking.py` | Logs experiments to MLflow |
+| `src/novartis/synthetic.py` | Made-up patients for tests, CI and demos |
 | `scripts/` | Experiment runner and Kaggle notebook builder |
 | `reports/` | Scores per model and per fold |
 

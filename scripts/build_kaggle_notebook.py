@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # Notebook name -> (module, function, description)
 BLENDS = {
     "cox-xgb-blend": ("models", "cox_xgb_blend", "Ridge Cox and boosted Cox."),
-    "five-family-blend": ("models", "kaggle_blend", "Ridge Cox, boosted Cox, martingale trees, boosted AFT and pairwise ranking."),
+    "five-family-blend": ("models", "kaggle_blend", "Ridge Cox, boosted Cox, martingale trees, AFT and pairwise ranking."),
     "tabpfn-blend": ("foundation", "tabpfn_blend", "The five-family blend plus TabPFN v2 (Prior Labs) on martingale residuals."),
 }
 COMPETITION = "novartis-breastcancer"
