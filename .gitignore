@@ -13,3 +13,5 @@ resources/
 artifacts/
 mlflow.db
 mlartifacts/
+.tools/
+slurm-*.log

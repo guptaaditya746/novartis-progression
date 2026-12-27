@@ -89,3 +89,60 @@ def feature_sets(columns):
     ecog = [c for c in visits if c.startswith("ecog")]
     history = [c for c in columns if c not in visits]
     return {"ecog": ecog, "history": history, "history+ecog": history + ecog, "all": list(columns)}
+
+
+def candidate_features(patients, tables):
+    """Extra ideas, grouped for ablation. Returns (table, {group: columns}). None is used unless it earns its place."""
+    p = patients.set_index(ID)
+    visits = longitudinal_features(tables).reindex(p.index)
+    groups = {
+        "quality of life, last": visits[[f"qol{i}_last" for i in range(1, 6)]],
+        "quality of life, change": visits[[f"qol{i}_change" for i in range(1, 6)]],
+        "weight": visits[["weight_last", "weight_pct_change"]],
+        "pulse and blood pressure": visits[["pulse_last", "pulse_change", "sysbp_last", "sysbp_change"]],
+        "ECG QTcF": visits[["qtcf_last", "qtcf_change"]],
+    }
+
+    ecog = tables["ECOG"].groupby(ID)["ECOG"]
+    groups["ECOG detail"] = pd.DataFrame({"ecog_max": ecog.max(), "ecog_mean": ecog.mean(),
+                                          "ecog_spread": ecog.max() - ecog.min()})
+
+    med = tables["PriorMED"]
+    by_patient = med[ID]
+    length = (med["PTMEDENDDAY"] - med["PTMEDSTARTDAY"]).clip(lower=0)
+    groups["prior drug detail"] = pd.DataFrame({
+        "longest_prior_drug": np.log1p(length.groupby(by_patient).max()),
+        "n_prior_progressed": (med["PTMEDREAS"] == 1).groupby(by_patient).sum(),
+        "worst_prior_response": med.groupby(ID)["PTMEDBRESP"].max(),
+        "n_adjuvant": (med["PTMEDSET"] == 1).groupby(by_patient).sum(),
+    })
+    first_start = med.groupby(ID)["PTMEDSTARTDAY"].min()
+    groups["timing"] = pd.DataFrame({
+        "log_days_since_first_drug": np.log1p((-first_start).clip(lower=0)),
+        "log_days_since_surgery": np.log1p((-tables["PriorSUR"].groupby(ID)["SURGERYDAY"].max()).clip(lower=0)),
+        "recurred_within_2y": ((p["STAGEINITDAY"] > -730) & (p["STAGEINIT"] < 8)).astype(float),
+    })
+
+    # How many different masked codes appear. Every code is treated alike; none is singled out or interpreted.
+    breadth = {name: (p.filter(regex=f"^{prefix}_") > 0).sum(axis=1).astype(float)
+               for name, prefix in [("sae_kinds", "SAESOC"), ("ctc_kinds", "CTCSOC"),
+                                    ("mh_kinds", "MHSOC"), ("cm_kinds", "CMATC")]}
+    groups["breadth of codes"] = pd.DataFrame(breadth)
+
+    table = pd.concat([g.reindex(p.index) for g in groups.values()], axis=1).astype(float)
+    return table, {name: list(g.columns) for name, g in groups.items()}
+
+
+BASE_GROUPS = {
+    "metastasis sites": ["META", "LOC", "n_meta_sites", *[f"METALOC{i}" for i in range(1, 7)]],
+    "receptors and grade": ["RECSTATUS1", "RECSTATUS2", "RECSTATUS3", "grade"],
+    "diagnosis": ["STAGEINIT", "de_novo", "log_days_since_dx"],
+    "age and menopause": ["AGEGROUP", "postmenopausal"],
+    "current therapy": [f"THERAPY{i}" for i in range(1, 5)],
+    "dose action": ["dose_action_1", "dose_action_2"],
+    "event and drug counts": ["log_SAECOUNT", "log_CTCCOUNT", "log_MHCOUNT", "log_CMCOUNT"],
+    "prior drugs": ["n_prior_med", "n_prior_med_classes", "prior_med_other_setting", "prior_med_progressed",
+                    "log_days_since_med_end"],
+    "prior surgery and radiation": ["n_prior_rad", "n_prior_surgery"],
+    "ECOG": ["ecog_base", "ecog_last", "ecog_change"],
+}

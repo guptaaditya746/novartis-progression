@@ -7,7 +7,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "2")
 
 import numpy as np
 import pandas as pd
-from run_experiments import dataset
+from run_experiments import WORKERS, dataset
 
 from novartis import explain, models, neural
 from novartis.features import feature_sets
@@ -68,7 +68,7 @@ def main():
     jobs = [(method, fold) for method in METHODS for fold in range(5)]
     subset_jobs = [(kind, k, fold) for kind in ("SHAP", "random") for k in TOP_K for fold in range(15)]
     subset_jobs += [("all", 0, fold) for fold in range(15)]
-    with ProcessPoolExecutor(4) as pool:
+    with ProcessPoolExecutor(WORKERS) as pool:
         shares = list(pool.map(importance, jobs))
         scores = list(pool.map(top_k_score, subset_jobs))
 

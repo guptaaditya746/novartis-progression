@@ -341,13 +341,14 @@ Done: data checks, features, 13 models, shift tests, 2 submissions (public 0.70)
 
 Every step ends with a result in these notes, whether it worked or not.
 
-- [ ] A. **Is the gain real?** Paired bootstrap confidence intervals for the main comparisons
+- [ ] A. **Is the gain real?** Paired bootstrap confidence intervals for the main comparisons (tools ready in `evaluation.py`, not yet run on the models)
 - [ ] B. **Tuning done honestly:** nested cross-validation, tuned against default settings
-- [ ] C. **Features that survive shift:** test feature groups on both random folds and shifted groups
+- [ ] C. **Features that survive shift:** first test done (`reports/feature_groups.csv`). Of nine new groups only "timing" looked helpful:
+  +0.0057 on CV and +0.0045 under shift, both borderline. **Not confirmed yet:** run `scripts/confirm_features.py` (fresh folds, stronger blend) before using it.
 - [ ] D. **Domain adaptation:** weight training patients by similarity to the target group
 - [ ] E. **Blending:** equal weights against learned weights (stacking)
 - [ ] F. **Beyond the C-index:** survival curves, calibration, time-dependent AUC and Brier score
 - [ ] G. **API:** replace the over-confident percentiles with out-of-fold ones
 - [ ] H. **Interview kit:** model answers to every question, a 60-second pitch, CV bullet points
 
-Not without asking first: new Kaggle submissions.
+Kaggle submissions: only when a change beats the current best on both local tests by more than noise, never to tune on the leaderboard.

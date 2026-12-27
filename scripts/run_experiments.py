@@ -21,6 +21,7 @@ from novartis.tracking import log_stage
 from novartis.validation import fold_scores, folds, group_splits
 
 ROOT = Path(__file__).resolve().parents[1]
+WORKERS = int(os.environ.get("NOVARTIS_WORKERS", 4))
 
 
 def family_blend(*extra):
@@ -91,7 +92,7 @@ def summarise(scores):
 
 def main(stage):
     jobs = [(m, f, split) for m, f in STAGES[stage] for split in dataset()[3]]
-    with ProcessPoolExecutor(4) as pool:
+    with ProcessPoolExecutor(WORKERS) as pool:
         values = list(pool.map(run, jobs))
     scores = pd.Series(values, index=pd.MultiIndex.from_tuples([(s, f"{m} | {f}") for m, f, s in jobs]))
     scores = scores.unstack()[[f"{m} | {f}" for m, f in STAGES[stage]]]

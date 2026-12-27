@@ -18,6 +18,12 @@ os.environ.setdefault("TABPFN_ALLOW_CPU_LARGE_DATASET", "1")
 WEIGHTS = Path(os.environ.get("NOVARTIS_WEIGHTS", Path(__file__).resolve().parents[2] / "resources/models"))
 
 
+def best_device():
+    import torch
+
+    return "cuda" if torch.cuda.is_available() else "cpu"
+
+
 class TabPFNMartingale:
     """TabPFN v2 cannot read censored data, so it regresses martingale residuals instead."""
 
@@ -27,7 +33,7 @@ class TabPFNMartingale:
     def fit(self, X, time, event):
         from tabpfn import TabPFNRegressor
 
-        self.model = TabPFNRegressor(model_path=str(WEIGHTS / "tabpfn_v2/tabpfn-v2-regressor.ckpt"), device="cpu",
+        self.model = TabPFNRegressor(model_path=str(WEIGHTS / "tabpfn_v2/tabpfn-v2-regressor.ckpt"), device=best_device(),
                                      n_estimators=self.estimators, random_state=self.seed)
         self.model.fit(X.to_numpy(float), martingale_residuals(time, event))
         return self
@@ -50,11 +56,11 @@ class SurvivalPFN:
         from survivalpfn import SurvivalEstimator
 
         self.scaler = Standardiser().fit(X)
-        self.model = SurvivalEstimator(device="cpu", model_path=str(WEIGHTS / "survivalpfn/survivalpfn_v0.1.pt"))
+        self.model = SurvivalEstimator(device=best_device(), model_path=str(WEIGHTS / "survivalpfn/survivalpfn_v0.1.pt"))
         # Every patient is progression-free at day 99, so time starts there.
         self.model.fit(self.scaler.transform(X), np.asarray(event, float), np.asarray(time, float) - 99)
         return self
 
     def predict(self, X):
         times = self.model.predict_event_distribution(self.scaler.transform(X))
-        return -(rankdata(times.median().numpy()) + rankdata(times.rmst().numpy())) / (2 * len(X))
+        return -(rankdata(times.median().cpu().numpy()) + rankdata(times.rmst().cpu().numpy())) / (2 * len(X))

@@ -7,7 +7,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 import pandas as pd
-from run_experiments import MODELS, PRETRAINED, ROOT, dataset
+from run_experiments import MODELS, PRETRAINED, ROOT, WORKERS, dataset
 
 from novartis.features import feature_sets
 
@@ -35,5 +35,5 @@ def load():
 if __name__ == "__main__":
     CACHE.mkdir(parents=True, exist_ok=True)
     jobs = [(m, s) for m in GROUPS[sys.argv[1]] for s in dataset()[3]]
-    with ProcessPoolExecutor(4) as pool:
+    with ProcessPoolExecutor(WORKERS) as pool:
         pd.concat(pool.map(run, jobs)).to_csv(CACHE / f"{sys.argv[1]}.csv", index=False)
