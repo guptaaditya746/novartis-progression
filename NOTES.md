@@ -2,7 +2,7 @@
 
 The one file to follow. Work top to bottom, tick boxes, and write answers in your own words.
 
-**Now:** models steps 1-6 built, explainability done, best public score 0.70 · engineering in place · **Next:** mock interview, then better features
+**Now:** all roadmap steps A-H done, best public score 0.70 · tuning, learned blend weights and similarity weighting gave no proven gain · **Next:** mock interview with section 10
 **Deadlines (23:59 UTC):** join/merge 11 Mar 2027 · final submission 18 Mar 2027 · 3 submissions per day
 
 ## The whole project in one picture
@@ -217,6 +217,7 @@ because they hold for all 12 comparisons at once. Use those after picking a winn
 How to read it: a bar that touches the zero line means "could be luck".
 
 - **Only the blend beats Cox beyond luck, and only on random patients.** Under shift nothing is proven.
+- **TabPFN was checked later** (`reports/blending_vs_cox.csv`): its gain over Cox on CV is +0.012, but the interval includes zero. The blend with TabPFN does beat Cox on CV.
 - **No single model beats Cox reliably.** Blending is what helps, probably because averaging removes noise.
 - **Limits:** the models are not refitted, so luck in the training patients is not covered.
 
@@ -514,63 +515,324 @@ The first version took 277 ms: the tree model started worker threads just to sco
 
 ## 10. Interview questions from this stage
 
-Answer out loud in under 90 seconds, then write your version.
+Answer out loud in under 90 seconds, write your version, and only then open the model answer. Do not learn them by heart: interviewers ask "why?" next.
 
 1. Why not predict the number of days with normal regression?
    > *your answer*
+
+   <details><summary>Model answer</summary>
+
+   For 47% of patients we never saw a progression. We only know "at least this many days". Normal regression would either drop them, which removes mostly the patients who do well, or treat the last day seen as the progression day, which is wrong. Survival models use the partial information. The competition also scores only the order, so I do not need the exact day.
+
+   </details>
+
 2. What is the C-index, and how is it related to AUC?
    > *your answer*
+
+   <details><summary>Model answer</summary>
+
+   Take every pair of patients where we know who progressed first. The C-index is the share of pairs where the model gave the earlier one the higher risk. 0.5 is random, 1.0 is perfect. AUC is the same idea for yes/no outcomes: the chance that a positive ranks above a negative. The C-index extends it to times and skips pairs we cannot order because of censoring.
+
+   </details>
+
 3. How did you make sure there was no data leakage?
    > *your answer*
+
+   <details><summary>Model answer</summary>
+
+   Three layers. First, time: features may only use records up to day 99, and the code refuses later rows. Second, statistics: medians, clipping and scaling are learned inside each training fold. Third, choices: settings, features and blend weights are chosen with inner folds, never on the patients that score them. One honest gap: undated totals in the data cannot be checked, so I rely on the organisers there.
+
+   </details>
+
 4. Why did adding more features make the model worse?
    > *your answer*
+
+   <details><summary>Model answer</summary>
+
+   I went from 38 to 65 features by adding all visit data, and the blend dropped from 0.638 to 0.627. With about 600 progressions, each extra weak feature gives the model another chance to fit noise. Many were also mostly missing: over 60% of patients had no usable quality-of-life change. Trees suffered most, especially on new kinds of patients.
+
+   </details>
+
 5. Why compare models on the same folds instead of comparing two averages?
    > *your answer*
+
+   <details><summary>Model answer</summary>
+
+   Some folds are simply harder, and scores vary by about 0.03 between folds. Our model differences are about 0.01, so they would drown in that. On the same folds both models face the same patients, the difficulty cancels, and I can look at the difference directly. I then bootstrap patients to get an interval for it. The folds overlap, so I do not treat 15 folds as 15 independent experiments.
+
+   </details>
+
 6. Your test data comes from a different population. What do you do?
    > *your answer*
+
+   <details><summary>Model answer</summary>
+
+   First I measure it: I built six tests that train on one kind of patient and score another, for example de novo against recurrent. Then I prefer changes that hold on both random folds and those tests. I also tried weighting training patients by similarity to the target, and it gave no proven gain. My tests are only a stand-in for the real trial, and I say so.
+
+   </details>
+
 7. Why average ranks instead of raw predictions?
    > *your answer*
+
+   <details><summary>Model answer</summary>
+
+   The models speak different languages. Cox gives a log-risk, AFT a log time, trees a residual. Averaging raw values would let the one with the largest spread dominate. Ranks put them on one scale, and the metric only looks at order. The price: I lose how far apart patients are, and a rank depends on who else is in the batch, which matters for an API.
+
+   </details>
+
 8. Name three ways to train on censored data, and one weakness of each.
    > *your answer*
+
+   <details><summary>Model answer</summary>
+
+   Cox compares each patient who progresses with everyone still being watched; it assumes a feature multiplies risk by the same factor at all times. AFT predicts log time and uses censored patients as a lower bound; it assumes a shape for the time distribution. Horizon classifiers ask "progressed by day h?" and reweight for lost patients; they need a chosen horizon and a good model of who gets lost.
+
+   </details>
+
 9. What is a martingale residual, and why does it let you use any regression model?
    > *your answer*
+
+   <details><summary>Model answer</summary>
+
+   It is the observed number of events, 0 or 1, minus the number expected for someone watched that long. Early progression gives about +1; a long time without progression gives a clearly negative number. So a censored time becomes one ordinary number, and any regression model can learn it. The weakness: it squeezes time and event into one value, so some information is lost.
+
+   </details>
+
 10. If C-index is the metric, why not optimise it directly?
    > *your answer*
+
+   <details><summary>Model answer</summary>
+
+   The C-index counts pairs, so it moves in steps. A tiny change in the model usually changes no pair, so the gradient is zero and there is nothing to follow. I use a smooth stand-in: a logistic loss on each comparable pair. Our pairwise model does this. It scored 0.634 against 0.631 for Cox, which is not a proven gain.
+
+   </details>
+
 11. Five different models score almost the same. What does that tell you?
    > *your answer*
 
+   <details><summary>Model answer</summary>
+
+   The limit is probably the data, not the algorithm. They all find the same few strong signals, and what is left is noise or was never measured. So I would look for better data before a sixth model. If their mistakes differ, averaging still helps: our blends beat Cox beyond luck on random patients, and no single model did.
+
+   </details>
+
+
 12. Your boosted trees win on CV but have a lower average under shift, and one of six shift tests causes it. Which model do you ship, and what do you check first?
    > *your answer*
+
+   <details><summary>Model answer</summary>
+
+   I ship the blend, because it holds up best on both tests, or Cox if simplicity matters most. First I check the failing test: trained on de novo, scored on recurrent patients, the trees lose about 0.05. Are some features constant or missing in one group? Then I remove suspects one by one. "Trees cannot extrapolate" is tempting, but our Cox clips to the training range as well, so I treat it as a guess and not an answer.
+
+   </details>
+
 13. What is IPCW, and what goes wrong if you just drop censored patients?
    > *your answer*
+
+   <details><summary>Model answer</summary>
+
+   Inverse probability of censoring weighting. If only half of the patients are still being followed at two years, each one we can see counts double, to stand in for a similar one who was lost. If I drop censored patients, I keep all early progressions but lose many patients who were doing well, so risk looks too high. IPCW assumes that being lost does not depend on the patient's hidden risk.
+
+   </details>
+
 14. What does DeepSurv change compared with Cox? What does DeepHit no longer assume?
    > *your answer*
+
+   <details><summary>Model answer</summary>
+
+   DeepSurv keeps the Cox loss and swaps the linear score for a neural net, so it can learn curves and interactions, but it keeps proportional hazards. DeepHit drops that assumption: it predicts a probability for each time bin, so risk curves may cross. With 1,146 patients neither beat plain Cox (0.629 and 0.624 against 0.631).
+
+   </details>
+
 15. How can a pretrained model predict on your table without training on it? Ours had the best CV: why not simply ship it?
    > *your answer*
+
+   <details><summary>Model answer</summary>
+
+   TabPFN was trained on a huge number of synthetic tables. My training patients are given to it as context, a bit like examples in a prompt, and it predicts the new ones in one pass, with no weight updates. It had the best CV of any single model (0.644) but was below Cox on the shift tests. It is also slower and raises a licence question, and inside the blend it adds only 0.001, which is not proven.
+
+   </details>
+
 16. Why fix the number of epochs instead of keeping the best validation epoch?
    > *your answer*
+
+   <details><summary>Model answer</summary>
+
+   If I keep the epoch with the best validation score, I have used the validation patients to make a choice, so that score is too optimistic. With small folds the best epoch is partly luck. I fix the number in advance, or choose it with an inner split, and keep the outer fold only for scoring.
+
+   </details>
+
 17. SHAP and LIME disagree on the most important feature of the same model. What do you do?
    > *your answer*
+
+   <details><summary>Model answer</summary>
+
+   I do not pick the one I like. I check how each works. LIME invents patients near the real one, and for a yes/no feature it can invent impossible in-between values. That is a likely reason it gave METALOC4 3% where SHAP gave 15%. SHAP was also more stable across folds. Then I test directly: with only the five features SHAP picks, the model keeps 0.630 of 0.637.
+
+   </details>
+
 18. A doctor asks: "so this feature causes progression?" What do you say?
    > *your answer*
+
+   <details><summary>Model answer</summary>
+
+   No. The model uses it to predict; that does not make it a cause. It could be a sign of something else, such as how advanced the disease already is. A cause needs a different design: ideally a randomised trial, or a careful causal analysis with stated assumptions. This model says who may need attention, not what to change.
+
+   </details>
+
 19. How would you check that an explanation is actually right?
    > *your answer*
+
+   <details><summary>Model answer</summary>
+
+   I test what it claims. If these features matter, a model with only those should keep most of the score, and random ones should not: 0.630 against 0.566 with five features. I also check that it stays stable across folds, and that several methods agree. On made-up data where I know the truth, the method should find it.
+
+   </details>
+
 20. Your model ranks patients within a batch. What breaks when you put it behind an API?
    > *your answer*
+
+   <details><summary>Model answer</summary>
+
+   Alone in a request, a patient is always first of one, so everyone gets the same score. The score would also change depending on who else is in the request. I fixed it by comparing each patient with the training population instead: every model gives a percentile, and I average those. The percentiles come from out-of-fold predictions, because scores on patients a model has already seen are too extreme.
+
+   </details>
+
 21. What is training-serving skew, and how did you prevent it?
    > *your answer*
+
+   <details><summary>Model answer</summary>
+
+   The features in production are computed differently from those in training, so the model gets inputs it never learned from, usually without any error. I use one feature function for both. The API turns the JSON request into the same tables and calls the same code. That conversion is separate code, so it has its own tests. Misspelt fields and records after day 99 are rejected.
+
+   </details>
+
 22. Outcomes arrive months later. How do you monitor the model until then?
    > *your answer*
+
+   <details><summary>Model answer</summary>
+
+   I watch the inputs. For each feature I compare new patients with training patients using PSI. It raised alerts for every group change I simulated, and none in 200 random samples of 400 patients. I would also watch missing values, error rates and the spread of scores. But drift only says the patients changed, not that the model is wrong. When outcomes arrive I check the ranking and the calibration.
+
+   </details>
+
 23. How do you test an ML pipeline in CI when the data is confidential?
    > *your answer*
+
+   <details><summary>Model answer</summary>
+
+   CI never sees real data. A script makes up patients with the main real columns but random values. The tests check behaviour, not scores: late records are rejected, a patient gets the same score alone or in a group, my C-index matches a trusted library. CI also builds the Docker image, starts it and scores one made-up patient. Quality on real data is measured separately.
+
+   </details>
+
 24. A single prediction is slow. How do you find out why?
    > *your answer*
+
+   <details><summary>Model answer</summary>
+
+   I measure before I guess. I time the parts: reading the request, building features, each model. Then I compare one patient with 1,000. It was about 150 ms against 230 ms, so most of the cost is fixed, not per patient. An earlier version took 277 ms because the tree model started worker threads just to score one row. Using a single thread there fixed it.
+
+   </details>
+
 25. You tried nine feature groups and one looks good. How do you check it honestly?
    > *your answer*
+
+   <details><summary>Model answer</summary>
+
+   I repeat the whole choice inside each training fold: try all nine groups there, keep the best, and score that choice on patients that were not involved. My best group looked like +0.006, but the honest estimate was -0.001 on random patients and +0.003 under shift, and both intervals include zero. So I did not adopt it.
+
+   </details>
+
 26. Why are new random folds not new evidence?
    > *your answer*
 
+   <details><summary>Model answer</summary>
+
+   They are the same patients, only shuffled. If a feature fits these 1,146 patients by luck, it fits them in every shuffle. In a simulation with useless features, the winner still gained 0.0014 on fresh folds but lost 0.0025 on truly new patients. New evidence needs new patients, or a choice made without the patients that score it.
+
+   </details>
+
+
+27. You tuned XGBoost and it got worse. How can that happen?
+   > *your answer*
+
+   <details><summary>Model answer</summary>
+
+   I tried 40 settings and kept the best on inner folds. With noisy scores the best of 40 is partly the luckiest. The inner folds promised +0.006, but on patients not used for tuning it was 0.006 worse, and 0.009 worse under shift. The winner also kept changing: 15 different winners in 21 splits. So I kept simple settings. This is one search on small data; it does not mean tuning is useless.
+
+   </details>
+
+28. Your model ranks well. Can a doctor trust the percentage it shows?
+   > *your answer*
+
+   <details><summary>Model answer</summary>
+
+   Those are two questions. Ranking is order; calibration is whether "70%" really happens 70% of the time. On random patients our percentages were 2-3 points off, which is good. On new kinds of patients they were 6-10 points off, while the order partly survived. So I would show percentages only after recalibrating on local patients.
+
+   </details>
+
+29. Why not learn the blend weights?
+   > *your answer*
+
+   <details><summary>Model answer</summary>
+
+   I tried, with out-of-fold scores so the weights are not fooled by overfitting. It gave -0.001 on random patients and +0.001 under shift, both within noise. The weights jumped around: TabPFN got between 0 and 0.69. The models are similar, so the data cannot say who deserves the credit. Equal weights have nothing to learn, so nothing to overfit.
+
+   </details>
+
+30. What is importance weighting, and when does it fail?
+   > *your answer*
+
+   <details><summary>Model answer</summary>
+
+   I train a small model to tell training from target patients using features only, and give more weight to training patients who look like the target. It helps when the target kind is present but rare in training. It fails when the groups hardly overlap, because no weight creates missing patients, and when a feature means something different in the target. Here it gave no proven gain and cut the useful sample to 38-62%.
+
+   </details>
+
 **Code to explain line by line:** `cindex` in `metric.py`, then `cox_loss`, `martingale_residuals` and `pairwise_loss` in `models.py`.
+
+<details><summary>What each function does, step by step</summary>
+
+- **`cindex`:** take each patient who progressed (rows) against everyone (columns). A pair is usable if the other was still being watched. Count 1 if the
+  risk order is right and 0.5 for a tie, then divide by the number of usable pairs.
+- **`cox_loss`:** patients are sorted by time, longest first, so a running sum gives "everyone still being watched". For each progression, the loss asks how large
+  that patient's share of the total risk was. The gradient is that patient's features minus the risk-weighted average of the group. L2 keeps weights small.
+- **`martingale_residuals`:** at each time, divide progressions by patients at risk and add these up. That is the expected number of events. Return observed minus expected.
+- **`pairwise_loss`:** for each usable pair, the margin is the risk of the earlier patient minus the risk of the later one. The logistic loss is small when the margin is clearly positive.
+
+</details>
+
+### Interview kit
+
+```mermaid
+flowchart LR
+    A[Problem<br/>rank patients by risk] --> B[Hard part<br/>censoring, new kind<br/>of patients]
+    B --> C[What I built<br/>two tests, five-model blend,<br/>API]
+    C --> D[Result<br/>0.644 CV, 0.70 public<br/>with TabPFN added]
+    D --> E[Lesson<br/>most ideas failed<br/>an honest test]
+```
+
+**60-second pitch** (about 145 words; practise it, then use your own words)
+
+> I built a model that ranks breast cancer patients by how soon their disease is likely to get worse, using their history and the first 99 days of treatment.
+> Two things made it hard. For almost half of the patients we never see the outcome, so I used survival models. And half of the final score comes from clinical-trial
+> patients, a group I have no training data for. So I judged every idea on two tests: random patients, and kinds of patients the model had never seen. The best model is
+> an equal-weight blend of different model families. It scored 0.70 on the public leaderboard, where 0.5 is random. I also built an API with Docker, CI and drift checks.
+> The main lesson was honesty: tuning, new features, learned weights and domain adaptation looked promising, but none was a proven gain when I tested it properly. I can show you why.
+
+**CV bullet points** (pick three; use only what you can explain)
+
+- Built a survival-analysis pipeline in Python to rank 1,146 breast cancer patients (47% censored) by progression risk; cross-validated C-index 0.644, public leaderboard 0.70.
+- Designed a validation scheme with nested cross-validation, six population-shift tests and paired bootstrap intervals; it stopped tuning, feature and stacking changes that looked
+  like gains but were not.
+- Compared 13 models, including Cox, gradient boosting, neural networks and pretrained tabular models; only equal-weight blends beat Cox beyond chance, on random patients.
+- Served the model through a FastAPI service in Docker, with input checks against data leakage, drift monitoring and CI on synthetic patients; about 150 ms per prediction.
+- Checked probability calibration at 1-3 years: 2-3 points error on familiar patients, 6-10 on new patient groups.
+
+**Be ready for these follow-ups**
+- *"Is 0.70 good?"* It is in the range forum users report for honest models. The public board uses only about 320 patients, so 0.01 is often noise. I do not know the final trial result yet.
+- *"What was your part?"* Say openly that you worked with an AI assistant. Then explain a decision and its reason. That is why you must be able to explain every line.
+- *"What would you do next?"* Get better data before more models; test the timing features on new patients; recalibrate before any real use.
 
 ## 11. My reading notes
 
@@ -593,6 +855,6 @@ Every step ends with a result in these notes, whether it worked or not.
 - [x] E. **Blending:** learned weights do not beat equal weights (6j)
 - [x] F. **Beyond the C-index:** percentages are about right on random patients, but 6-10 points off on new kinds of patients (6i)
 - [x] G. **API:** percentiles now come from out-of-fold predictions
-- [ ] H. **Interview kit:** model answers to every question, a 60-second pitch, CV bullet points
+- [x] H. **Interview kit:** 30 model answers, a 60-second pitch and CV bullet points (section 10). Next: practise out loud
 
 Kaggle submissions: only when a change beats the current best on both local tests by more than noise, never to tune on the leaderboard.

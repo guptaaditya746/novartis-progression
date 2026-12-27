@@ -45,10 +45,16 @@ def main():
         }).assign(split=split))
     wide = pd.concat(out).set_index("split", append=True).swaplevel()
     is_shift = wide.index.get_level_values(0).str.startswith("test on")
-    results = {}
+    held_out = table.xs(-1, level="fold")
+    against_cox = held_out[["cox", members[-1]]].assign(
+        five_family_blend=held_out[members[:-1]].mean(axis=1), blend_with_tabpfn=held_out.mean(axis=1))
+    results, vs_cox = {}, {}
     for test, part in (("cv", wide[~is_shift]), ("shift", wide[is_shift])):
         result = compare(bootstrap_scores(part, time, event, draws=1000), "equal weights")
         results |= {f"{test}_{c}": result[c] for c in ("score", "gain", "low", "high", "all_low", "all_high")}
+        rows = against_cox[is_shift if test == "shift" else ~is_shift]
+        vs_cox[test] = compare(bootstrap_scores(rows, time, event, draws=1000), "cox").drop(index="cox")
+    pd.concat(vs_cox, names=["test", "model"]).round(5).to_csv(ROOT / "reports/blending_vs_cox.csv")
     results = pd.DataFrame(results)
     results.round(5).to_csv(ROOT / "reports/blending.csv")
     weights = pd.DataFrame(weights, index=members).T
