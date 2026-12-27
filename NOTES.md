@@ -154,7 +154,7 @@ Rebuild with `python scripts/run_experiments.py {baseline,models,pretrained,cand
 
 - **The equal-weight blend has the highest score on both tests among these models** (TabPFN in 6c beats it on CV only). Its lead over the other strong models is about the size of the noise. For its lead over Cox, see 6f.
 - **Good on CV does not mean good under shift.** XGBoost, AFT and the forest beat Cox on random folds but have a lower average on the shift tests. **One of the six tests causes this:** trained on de novo, tested on recurrent patients, they lose about 0.05. Without that test their average is slightly above Cox. In the opposite direction, tested on de novo, they beat Cox.
-- **Why does that one test fail?** We do not know yet. Cox, pairwise and DeepSurv keep 0.61, while the tree models drop to 0.56-0.57. "Trees cannot extrapolate" is a tempting answer, but it does not hold here: Cox and DeepSurv clip every feature to the training range, so they do not extrapolate either. A good interview answer names the guess and how to test it.
+- **Why does that one test fail?** Solved in 6m: only 5 of the 393 de novo patients had prior drugs, so trees never learned those features, while Cox gave them a weight. "Trees cannot extrapolate" was the tempting but wrong answer.
 - **Neural nets do not help here.** DeepSurv matches Cox at best; DeepHit is worse. Expected with 1,146 patients.
 
 ### 6c. Pretrained models
@@ -387,6 +387,55 @@ flowchart LR
   three ECOG columns are left out. The conclusion was the same in both runs. (2) I tried to measure how different the real trial patients are, but the local `test.csv`
   is a 6-patient placeholder. That question can only be asked inside a Kaggle notebook.
 
+### 6l. New PyTorch models: 64 networks at once (`scripts/run_neural_ideas.py`)
+
+On the GPU, 64 small networks train side by side (`ensemble.py`). Two ideas, with settings fixed in advance: a bigger DeepSurv ensemble, and a **neural additive model** (one tiny
+network per feature, added up, so every feature has a curve you can read).
+
+| Model | CV | vs Cox | 95% interval, all | Shift | vs Cox | 95% interval, all |
+|---|---:|---:|---|---:|---:|---|
+| DeepSurv, 3 networks | 0.6292 | -0.001 | -0.007 to +0.004 | 0.6078 | -0.002 | -0.006 to +0.002 |
+| DeepSurv, 64 networks | 0.6292 | -0.001 | -0.006 to +0.004 | 0.6075 | -0.002 | -0.006 to +0.001 |
+| Additive, 64 networks | 0.6300 | -0.001 | -0.008 to +0.006 | 0.6019 | **-0.008** | -0.015 to -0.001 |
+
+![Neural ensembles against Cox](reports/figures/neural_ideas.png)
+
+- **No gain.** Adding either one to the six-model blend changes it by less than 0.001. Not adopted.
+- **Why the network cannot win: it has learned the Cox model.** Its ranking has a 0.986 rank correlation with Cox, and a straight line explains 99.7% of its output (section 8b).
+  With strong regularisation and about 600 progressions, it finds no bends worth keeping.
+- **More networks remove random noise, not shared mistakes.** All 64 see the same patients and settle on the same answer.
+
+### 6m. Solved: why trees fail on recurrent patients (`scripts/run_recurrent_puzzle.py`)
+
+Trained on de novo patients and scored on recurrent ones, trees reach 0.56-0.57 and Cox 0.61. Section 6b left this open.
+
+```mermaid
+flowchart TD
+    A[393 de novo patients<br/>only 5 had prior drugs] --> B[Trees: too few<br/>to split on]
+    A --> C[Cox: gives the feature<br/>a weight anyway]
+    D[753 recurrent patients<br/>82% had prior drugs] --> E[Trees cannot use<br/>this information: 0.56]
+    D --> F[Cox can,<br/>if the weight is right: 0.61]
+    B --> E
+    C --> F
+```
+
+![Hiding the prior-drug features](reports/figures/recurrent_puzzle.png)
+
+| Test on the trained model | Cox | XGBoost | AFT | Martingale trees |
+|---|---:|---:|---:|---:|
+| As trained | 0.611 | 0.557 | 0.567 | 0.572 |
+| Prior-drug features hidden | **0.559** | 0.557 | 0.567 | 0.572 |
+| Trees may split off tiny groups | | 0.560 | 0.570 | 0.566 |
+| Trained on recurrent patients instead | 0.636 | 0.639 | 0.642 | 0.626 |
+
+- **Trees never used the prior-drug features:** hiding them changes their score by exactly zero. Hiding them costs Cox 0.053 (interval -0.097 to -0.008) and removes its whole lead over XGBoost.
+- **My first guess was only half right.** I blamed the minimum leaf size, but smaller leaves did not help: with 5 patients, other splits always look better.
+- **Cox was partly lucky.** Leave out those 5 patients and Cox falls to 0.558. Leave out just one of them and it lands anywhere from 0.594 to 0.623; leaving out one other patient gives 0.610 to 0.614.
+- **Trees are not bad at recurrent patients:** trained on that kind of patient, they do as well as Cox.
+- **What this changes:** "trees are weak under shift" rests mostly on one test, and that test rests on 5 patients. The general lesson: a model cannot learn a feature that hardly
+  varies in training. Before a shift, check which features are nearly constant in training but not in the target.
+- **This is a diagnosis on one test, not a reason to change the submission.**
+
 ## 7. Models map
 
 **The big idea:** most algorithms cannot handle "we stopped watching this patient". Each family below solves that differently.
@@ -424,7 +473,9 @@ Reported by the mapping agents from reading the code. Confirm each one yourself.
 - **Licences** ([thread](https://www.kaggle.com/competitions/novartis-breastcancer/discussion/769844)): they advise against *data* under non-commercial licences. The same reasoning likely applies to model weights, so avoid TabPFN 2.5 and newer. TabPFN v2 has been asked about, with no answer yet.
 - **Test features** ([thread](https://www.kaggle.com/competitions/novartis-breastcancer/discussion/771221)): using them without labels, inside the notebook, is generally acceptable.
 - **AI assistants** ([thread](https://www.kaggle.com/competitions/novartis-breastcancer/discussion/772695)): whether they may see patient-level rows is **unanswered**. Safe habit: share code and aggregate results only, never patient rows.
-- **Code sharing:** no private sharing outside your team, so this repo stays private.
+- **Code sharing:** no private sharing outside your team, so this repo stays private. Public sharing on Kaggle, for everyone, is allowed.
+- **Releasing a model** (official rules, read 27 Dec 2026): not required; only winners hand over code, to Novartis. The data is "competition use only" and must not be redistributed.
+  The rules do not say whether a trained model counts, so ask in the forum first. **Never publish the fitted TabPFN blend: it stores the training patients.** Plan: release code only, after the deadline.
 
 ### Useful to know
 - `scikit-survival` and `lifelines` are not in Kaggle's image and submissions run offline. The forest needs an attached package, or use martingale trees instead.
@@ -458,6 +509,57 @@ Permutation, SHAP, LIME and gradients are measured on held-out patients. Cox coe
 - Important to the *model* does not mean it *causes* progression.
 - `METALOC4` and `RECSTATUS2` are masked. Report them as codes and never guess what they stand for (competition rule).
 - All of this describes registry patients. It may differ in the trial.
+
+### 8b. Captum in depth: is the explanation true? (`scripts/run_captum.py`)
+
+An explanation always looks convincing. So we explain the 64-network DeepSurv in six ways and run tests that a wrong explanation would fail. Held-out patients, 5 folds.
+
+```mermaid
+flowchart LR
+    A[Trained network] --> B[Captum: how much did each<br/>feature move the risk?]
+    B --> C{Do the parts<br/>add up?}
+    B --> D{Does hiding the top<br/>features hurt?}
+    B --> E{Does it change if the<br/>model learned nothing?}
+    B --> F{Same answer from<br/>another network?}
+```
+
+**What each method does**
+
+| Method | Idea in one line | Parts add up to the prediction? (error) | Difference from Shapley, per patient |
+|---|---|---:|---:|
+| Shapley sampling | Add features in random orders, average each one's effect. Slow, our reference | 0% | 0% |
+| Integrated Gradients | Walk from an average patient to this one, add up the slopes | 0% | 4% |
+| DeepLift | Compare each neuron with its value for an average patient | 0% | 4% |
+| Feature ablation | Hide one feature, see what changes | 9% | 7% |
+| Gradient x input | Slope at this patient times the value. One step, no walk | 20% | 9% |
+| GradientSHAP | Integrated Gradients against many real patients | 8% | 9% |
+
+![What the network uses](reports/figures/captum.png)
+
+**Test results**
+
+| Test | Result | Pass? |
+|---|---|---|
+| Hide the top 5 features | C-index falls from 0.631 to 0.572; 5 random features: 0.621 | yes |
+| Compare with an untrained network | rank correlation 0.36 | yes, mostly: it should be low |
+| Compare with a network trained on shuffled outcomes | 0.15 | yes |
+| Use a low-risk patient as the reference | 0.92 | stable, but not identical |
+| One network against another | 0.92 | good |
+| 3 networks against 3 others | 0.96 | better |
+| 32 networks against 32 others | 0.995 | the real reason to train 64 |
+
+- **All six methods agree here (at least 0.998), and that is not proof that they are good.** The network is 99.7% a straight line, and for a straight line these methods nearly coincide.
+  On a strongly curved model they would differ more.
+- **The untrained network scores 0.36, not 0.** The method also reflects how the inputs are spread, not only what was learned. That is why this check is worth doing.
+- **64 networks do not predict better (6l), but they explain more reliably.**
+- **Always name the reference patient.** "Important" means "compared with an average patient". Another reference changes the ranking a little.
+
+**A model that needs no explainer:** the additive model's curves are the whole model.
+
+![Curves of the additive model](reports/figures/additive_curves.png)
+
+- Time since diagnosis is the one clearly bent curve: flat at first, then lower risk for a long time since diagnosis. Cox can only draw straight lines.
+- The price: it is weaker than Cox on new patient types (-0.008). The curves describe the model, not causes, and the band shows only disagreement between networks.
 
 ## 9. Engineering
 
@@ -622,7 +724,7 @@ Answer out loud in under 90 seconds, write your version, and only then open the 
 
    <details><summary>Model answer</summary>
 
-   I ship the blend, because it holds up best on both tests, or Cox if simplicity matters most. First I check the failing test: trained on de novo, scored on recurrent patients, the trees lose about 0.05. Are some features constant or missing in one group? Then I remove suspects one by one. "Trees cannot extrapolate" is tempting, but our Cox clips to the training range as well, so I treat it as a guess and not an answer.
+   I ship the blend, because it holds up best on both tests, or Cox if simplicity matters most. First I check the failing test: trained on de novo, scored on recurrent patients, the trees lose about 0.05. I hid one feature group at a time. Hiding prior drugs changed the trees by exactly zero, so they never used it: only 5 of 393 training patients had prior drugs. Cox did use it, and without those 5 patients it falls to the same level as XGBoost. So that test shows missing information in training, not that trees are bad, and Cox was partly lucky.
 
    </details>
 
@@ -789,6 +891,24 @@ Answer out loud in under 90 seconds, write your version, and only then open the 
 
    </details>
 
+31. How do you know an explanation is true and not just plausible?
+   > *your answer*
+
+   <details><summary>Model answer</summary>
+
+   I try to break it. The parts should add up to the prediction. Hiding the top features should hurt more than hiding random ones: 0.572 against 0.621 in our network. An untrained network, or one trained on shuffled outcomes, should give a different explanation: the rank correlations were 0.36 and 0.15. And another training run should agree: 0.92 for single networks, 0.995 for groups of 32.
+
+   </details>
+
+32. Six explanation methods agree. Is that strong evidence?
+   > *your answer*
+
+   <details><summary>Model answer</summary>
+
+   Not by itself. Our network is 99.7% a straight line, and for a straight line these methods give nearly the same answer. They also share ideas, so they can share mistakes. I trust the tests against reality more: what happens to the score when I hide the features?
+
+   </details>
+
 **Code to explain line by line:** `cindex` in `metric.py`, then `cox_loss`, `martingale_residuals` and `pairwise_loss` in `models.py`.
 
 <details><summary>What each function does, step by step</summary>
@@ -855,6 +975,9 @@ Every step ends with a result in these notes, whether it worked or not.
 - [x] E. **Blending:** learned weights do not beat equal weights (6j)
 - [x] F. **Beyond the C-index:** percentages are about right on random patients, but 6-10 points off on new kinds of patients (6i)
 - [x] G. **API:** percentiles now come from out-of-fold predictions
-- [x] H. **Interview kit:** 30 model answers, a 60-second pitch and CV bullet points (section 10). Next: practise out loud
+- [x] H. **Interview kit:** 32 model answers, a 60-second pitch and CV bullet points (section 10). Next: practise out loud
+
+- [x] I. **More PyTorch:** 64-network ensembles and an additive model give no gain (6l); Captum explanations pass most truth tests (8b)
+- [x] J. **Why trees fail on recurrent patients:** 5 training patients decide it (6m)
 
 Kaggle submissions: only when a change beats the current best on both local tests by more than noise, never to tune on the leaderboard.

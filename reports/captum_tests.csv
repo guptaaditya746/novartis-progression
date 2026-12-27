@@ -1,0 +1,8 @@
+,mean,min,max
+untrained network,0.3641,0.271,0.4166
+trained on shuffled outcomes,0.1483,0.0776,0.3282
+low-risk patient as reference,0.9206,0.9068,0.9405
+1 network against another,0.9249,0.9025,0.9416
+3 networks against 3 others,0.9647,0.9539,0.9749
+32 networks against 32 others,0.995,0.9902,0.9978
+share of the output a straight line explains,0.997,0.9956,0.9983

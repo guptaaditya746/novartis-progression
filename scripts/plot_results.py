@@ -2,6 +2,7 @@
 import pandas as pd
 from plot_explain import BLUE, GRAY, INK, MUTED, REPORTS, plt
 
+RED = "#c2611f"
 TESTS = [("cv", "Random patients"), ("shift", "Unseen patient types")]
 MODEL_NAMES = {"kaggle_blend": "Five-family blend", "cox+xgb": "Cox + XGBoost", "horizon_classifiers": "Horizon classifiers",
                "survival_forest": "Survival forest", "xgb_aft": "XGBoost AFT", "martingale_trees": "Martingale trees",
@@ -92,6 +93,75 @@ def calibration():
     fig.savefig(REPORTS / "figures/calibration.png")
 
 
+def tidy(ax, axis):
+    ax.grid(axis=axis, color="#ececec")
+    ax.set_axisbelow(True)
+    ax.spines[["top", "right", "left"]].set_visible(False)
+    ax.tick_params(length=0)
+
+
+def captum():
+    """Left: what the network uses, and in which direction. Right: does removing those features hurt?"""
+    top = pd.read_csv(REPORTS / "captum_direction.csv", index_col=0).head(10)[::-1]
+    fig, (left, right) = plt.subplots(1, 2, figsize=(10.5, 4.3))
+    colours = [RED if v > 0 else BLUE for v in top["per_sd_mean"]]
+    left.barh(range(len(top)), 100 * top["importance_mean"], color=colours, height=0.62)
+    left.set_yticks(range(len(top)), top.index)
+    left.set_xlabel("Share of total importance (%)")
+    left.set_title("Orange: higher value, higher risk. Blue: lower risk", loc="left", fontsize=10.5)
+    tidy(left, "x")
+    removal = pd.read_csv(REPORTS / "captum_removal.csv", index_col=0)
+    for order, colour, label in (("Integrated gradients", BLUE, "most important first"), ("random", GRAY, "random order")):
+        right.plot(removal.columns.astype(int), removal.loc[order], "o-", color=colour, linewidth=2, markersize=7, label=label)
+    right.set(xlabel="Number of features hidden", ylabel="C-index (0.5 = random)", ylim=(0.5, 0.65),
+              xticks=removal.columns.astype(int))
+    right.set_title("Hiding the top features hurts most", loc="left", fontsize=10.5)
+    right.legend(frameon=False, loc="lower left")
+    tidy(right, "y")
+    fig.suptitle("What the neural network looks at (Integrated Gradients, held-out patients)", x=0.01, ha="left", fontsize=12.5)
+    fig.tight_layout()
+    fig.savefig(REPORTS / "figures/captum.png")
+
+
+def additive_curves():
+    curves = pd.read_csv(REPORTS / "additive_curves.csv")
+    fig, axes = plt.subplots(2, 3, figsize=(10, 5.4), sharey=True)
+    for ax, (feature, part) in zip(axes.flat, curves.groupby("feature", sort=False), strict=True):
+        ax.axhline(0, color=INK, linewidth=0.8)
+        ax.fill_between(part["value"], part["low"], part["high"], color=BLUE, alpha=0.18, linewidth=0)
+        ax.plot(part["value"], part["risk"], color=BLUE, linewidth=2)
+        ax.set_title(feature, loc="left", fontsize=10)
+        tidy(ax, "y")
+    for ax in axes[:, 0]:
+        ax.set_ylabel("Change in log-risk")
+    fig.suptitle("The additive model is its own explanation: one curve per feature", x=0.01, ha="left", fontsize=12.5)
+    fig.text(0.01, -0.01, "Zero: an average patient. Band: 80% of the 64 networks. It shows disagreement between networks, "
+             "not uncertainty about patients.", color=MUTED, fontsize=9, va="top")
+    fig.tight_layout()
+    fig.savefig(REPORTS / "figures/additive_curves.png")
+
+
+def recurrent_puzzle():
+    table = pd.read_csv(REPORTS / "recurrent_puzzle.csv", index_col=[0, 1])["score"].unstack(0)
+    names = {"cox": "Cox", "pairwise": "Pairwise ranking", "xgb": "XGBoost", "xgb_aft": "XGBoost AFT",
+             "martingale_trees": "Martingale trees"}
+    fig, ax = plt.subplots(figsize=(8.5, 3.8))
+    for y, model in enumerate(reversed(names)):
+        full, frozen = table.loc["as is|", model], table.loc["freeze|prior drugs", model]
+        ax.plot([frozen, full], [y, y], color="#d0d0d0", linewidth=3, zorder=1)
+        ax.plot(full, y, "o", color=BLUE, markersize=10, label="as trained" if y == 0 else None)
+        ax.plot(frozen, y, "o", color="white", markeredgecolor=RED, markeredgewidth=2, markersize=6,
+                label="prior-drug features hidden" if y == 0 else None)
+    ax.set_yticks(range(len(names)), list(names.values())[::-1])
+    ax.set_xlabel("C-index on recurrent patients (trained on de novo only)")
+    ax.set_xlim(0.54, 0.63)
+    ax.legend(frameon=False, loc="lower right")
+    tidy(ax, "x")
+    fig.suptitle("The linear models' lead comes from the prior-drug features", x=0.01, ha="left", fontsize=12.5)
+    fig.tight_layout()
+    fig.savefig(REPORTS / "figures/recurrent_puzzle.png")
+
+
 if __name__ == "__main__":
     models = pd.read_csv(REPORTS / "significance.csv", index_col=0).drop(index="cox").rename(index=MODEL_NAMES)
     intervals(models, "Only the blend beats Cox beyond luck, and only on random patients",
@@ -117,3 +187,10 @@ if __name__ == "__main__":
               "Zero line = the same model, unweighted. Bars: 95% intervals that hold for both versions at once. "
               "Blue: clear of zero.",
               "weighting.png")
+    ideas = wide("neural_ideas.csv")
+    order = ["deepsurv, 3 networks", "deepsurv, 64 networks", "additive, 64 networks"]
+    intervals(ideas.loc[order].rename(index=lambda n: n[0].upper() + n[1:]), "Bigger neural ensembles do not beat Cox",
+              "Zero line = Cox. Bars: 95% intervals that hold for all rows at once. Blue: clear of zero.", "neural_ideas.png")
+    captum()
+    additive_curves()
+    recurrent_puzzle()

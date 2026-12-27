@@ -1,0 +1,7 @@
+method,adds_up_error,same_ranking_as_shapley,error_per_patient
+Shapley sampling,0.0,1.0,0.0
+Integrated gradients,0.0001,0.9996,0.0403
+DeepLift,0.0,0.9996,0.0403
+Gradient x input,0.1969,0.9983,0.0868
+Feature ablation,0.0852,0.9993,0.0701
+GradientSHAP (real patients),0.0761,0.9978,0.0904

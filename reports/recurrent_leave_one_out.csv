@@ -1,0 +1,8 @@
+,value
+patients with prior drugs,5.0
+all patients in,0.6114
+without all of them,0.5584
+"without one of them, lowest",0.5939
+"without one of them, highest",0.6225
+"without one other patient, lowest",0.6097
+"without one other patient, highest",0.6141

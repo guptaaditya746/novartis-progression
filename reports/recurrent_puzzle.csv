@@ -1,0 +1,117 @@
+model,test,score,gain,low,high,all_low,all_high,p_better
+cox,as is|,0.61137,0.0,0.0,0.0,0.0,0.0,0.0
+cox,trained on recurrent|,0.63643,0.02506,-0.00171,0.05148,-0.01547,0.06559,0.961
+cox,freeze|metastasis sites,0.59752,-0.01386,-0.02278,-0.00536,-0.02704,-0.00067,0.001
+cox,freeze|receptors and grade,0.60136,-0.01001,-0.01747,-0.00284,-0.02117,0.00115,0.003
+cox,freeze|diagnosis,0.61361,0.00224,0.00089,0.0038,6e-05,0.00442,0.999
+cox,freeze|age and menopause,0.60554,-0.00583,-0.00925,-0.00236,-0.01103,-0.00062,0.001
+cox,freeze|current therapy,0.6129,0.00153,-0.00052,0.00363,-0.00159,0.00466,0.919
+cox,freeze|dose action,0.61427,0.0029,-0.00166,0.00743,-0.00391,0.00971,0.888
+cox,freeze|event and drug counts,0.61486,0.00349,-0.0052,0.01224,-0.00965,0.01663,0.785
+cox,freeze|prior drugs,0.55868,-0.0527,-0.0826,-0.02478,-0.09696,-0.00843,0.0
+cox,freeze|prior surgery and radiation,0.61788,0.00651,-0.00189,0.0156,-0.0063,0.01933,0.94
+cox,freeze|ECOG,0.60877,-0.0026,-0.00772,0.00249,-0.01045,0.00525,0.16
+cox,remove|metastasis sites,0.59299,-0.01838,-0.02772,-0.00908,-0.03237,-0.00438,0.0
+cox,remove|receptors and grade,0.60027,-0.0111,-0.01898,-0.0038,-0.02249,0.00029,0.002
+cox,remove|diagnosis,0.61344,0.00207,0.00054,0.00376,-0.00039,0.00452,0.994
+cox,remove|age and menopause,0.6082,-0.00317,-0.00638,0.00028,-0.00808,0.00174,0.033
+cox,remove|current therapy,0.61252,0.00115,-0.00103,0.00326,-0.00222,0.00451,0.833
+cox,remove|dose action,0.61313,0.00176,-0.00278,0.00617,-0.00492,0.00844,0.754
+cox,remove|event and drug counts,0.61031,-0.00106,-0.00993,0.00748,-0.01424,0.01212,0.445
+cox,remove|prior drugs,0.56475,-0.04662,-0.07675,-0.01855,-0.09036,-0.00288,0.001
+cox,remove|prior surgery and radiation,0.6074,-0.00397,-0.01139,0.00343,-0.01486,0.00691,0.142
+cox,remove|ECOG,0.60823,-0.00314,-0.00875,0.0021,-0.01124,0.00496,0.126
+pairwise,as is|,0.60585,0.0,0.0,0.0,0.0,0.0,0.0
+pairwise,trained on recurrent|,0.63644,0.03059,0.00451,0.05718,-0.00766,0.06884,0.989
+pairwise,freeze|metastasis sites,0.58918,-0.01667,-0.0258,-0.00768,-0.03019,-0.00314,0.0
+pairwise,freeze|receptors and grade,0.59647,-0.00938,-0.01758,-0.00217,-0.02092,0.00215,0.004
+pairwise,freeze|diagnosis,0.60781,0.00196,0.00064,0.00336,-0.0,0.00393,1.0
+pairwise,freeze|age and menopause,0.59687,-0.00898,-0.01344,-0.00436,-0.01589,-0.00207,0.0
+pairwise,freeze|current therapy,0.60524,-0.00061,-0.00165,0.00046,-0.00217,0.00096,0.127
+pairwise,freeze|dose action,0.60914,0.00329,-0.00028,0.00718,-0.00233,0.00892,0.957
+pairwise,freeze|event and drug counts,0.60854,0.00269,-0.00477,0.01053,-0.00861,0.01398,0.755
+pairwise,freeze|prior drugs,0.57196,-0.03389,-0.06373,-0.00665,-0.07536,0.00758,0.007
+pairwise,freeze|prior surgery and radiation,0.61331,0.00746,0.00102,0.01455,-0.00235,0.01728,0.992
+pairwise,freeze|ECOG,0.60322,-0.00263,-0.00774,0.00266,-0.01051,0.00526,0.176
+pairwise,remove|metastasis sites,0.58384,-0.02201,-0.03173,-0.01225,-0.03627,-0.00775,0.0
+pairwise,remove|receptors and grade,0.59565,-0.0102,-0.01875,-0.00259,-0.02182,0.00143,0.002
+pairwise,remove|diagnosis,0.60714,0.00129,-0.00017,0.00288,-0.001,0.00358,0.951
+pairwise,remove|age and menopause,0.60134,-0.00451,-0.00905,-0.00015,-0.0111,0.00209,0.017
+pairwise,remove|current therapy,0.60516,-0.00069,-0.00218,0.00072,-0.0028,0.00142,0.167
+pairwise,remove|dose action,0.60729,0.00144,-0.00221,0.00522,-0.00424,0.00713,0.763
+pairwise,remove|event and drug counts,0.60669,0.00084,-0.00683,0.00843,-0.01028,0.01197,0.605
+pairwise,remove|prior drugs,0.57755,-0.0283,-0.05744,-0.00202,-0.06942,0.01282,0.019
+pairwise,remove|prior surgery and radiation,0.60563,-0.00022,-0.00568,0.00574,-0.00872,0.00828,0.494
+pairwise,remove|ECOG,0.60393,-0.00192,-0.00735,0.00367,-0.01001,0.00618,0.253
+xgb,as is|,0.55675,0.0,0.0,0.0,0.0,0.0,0.0
+xgb,trained on recurrent|,0.63949,0.08274,0.04903,0.12059,0.02713,0.13834,1.0
+xgb,freeze|metastasis sites,0.52438,-0.03237,-0.04583,-0.01947,-0.05225,-0.01249,0.0
+xgb,freeze|receptors and grade,0.54773,-0.00902,-0.01812,-0.00093,-0.0223,0.00426,0.015
+xgb,freeze|diagnosis,0.55755,0.00081,-0.00248,0.00406,-0.00411,0.00572,0.692
+xgb,freeze|age and menopause,0.5401,-0.01665,-0.02375,-0.00979,-0.02714,-0.00615,0.0
+xgb,freeze|current therapy,0.55642,-0.00033,-0.00073,8e-05,-0.00096,0.0003,0.057
+xgb,freeze|dose action,0.55867,0.00192,3e-05,0.00376,-0.00105,0.00489,0.976
+xgb,freeze|event and drug counts,0.58869,0.03194,0.00852,0.05475,-0.00342,0.06731,0.997
+xgb,freeze|prior drugs,0.55675,0.0,0.0,0.0,0.0,0.0,0.0
+xgb,freeze|prior surgery and radiation,0.57528,0.01853,0.00799,0.02881,0.0024,0.03466,1.0
+xgb,freeze|ECOG,0.55177,-0.00498,-0.01875,0.00975,-0.02723,0.01727,0.258
+xgb,remove|metastasis sites,0.52461,-0.03214,-0.04565,-0.0185,-0.05217,-0.01211,0.0
+xgb,remove|receptors and grade,0.55444,-0.00231,-0.01376,0.00762,-0.01868,0.01407,0.324
+xgb,remove|diagnosis,0.55431,-0.00244,-0.00841,0.00245,-0.01067,0.00579,0.186
+xgb,remove|age and menopause,0.55123,-0.00552,-0.01519,0.004,-0.0197,0.00866,0.117
+xgb,remove|current therapy,0.55503,-0.00172,-0.00687,0.0031,-0.00913,0.00569,0.232
+xgb,remove|dose action,0.5564,-0.00035,-0.00599,0.00514,-0.00893,0.00822,0.467
+xgb,remove|event and drug counts,0.58097,0.02422,0.0025,0.04636,-0.00952,0.05795,0.985
+xgb,remove|prior drugs,0.56147,0.00472,-0.00093,0.01064,-0.00419,0.01363,0.946
+xgb,remove|prior surgery and radiation,0.5753,0.01855,0.00841,0.0289,0.00273,0.03438,1.0
+xgb,remove|ECOG,0.54767,-0.00908,-0.02318,0.00626,-0.03116,0.013,0.125
+xgb,small leaves|,0.56002,0.00327,-0.00545,0.01302,-0.0108,0.01734,0.746
+xgb,small leaves|prior drugs frozen,0.55943,0.00268,-0.0061,0.0125,-0.01138,0.01675,0.702
+xgb_aft,as is|,0.56677,0.0,0.0,0.0,0.0,0.0,0.0
+xgb_aft,trained on recurrent|,0.64217,0.0754,0.04347,0.10921,0.02526,0.12554,1.0
+xgb_aft,freeze|metastasis sites,0.52912,-0.03765,-0.05217,-0.02324,-0.05922,-0.01609,0.0
+xgb_aft,freeze|receptors and grade,0.55794,-0.00883,-0.01904,9e-05,-0.02364,0.00598,0.026
+xgb_aft,freeze|diagnosis,0.57146,0.00469,-0.00069,0.01017,-0.00355,0.01293,0.949
+xgb_aft,freeze|age and menopause,0.54835,-0.01842,-0.02698,-0.00989,-0.03182,-0.00502,0.0
+xgb_aft,freeze|current therapy,0.56519,-0.00158,-0.00412,0.00067,-0.00516,0.002,0.084
+xgb_aft,freeze|dose action,0.57196,0.00519,0.00099,0.0095,-0.00119,0.01157,0.994
+xgb_aft,freeze|event and drug counts,0.59321,0.02643,0.00471,0.04713,-0.0051,0.05797,0.995
+xgb_aft,freeze|prior drugs,0.56677,0.0,0.0,0.0,0.0,0.0,0.0
+xgb_aft,freeze|prior surgery and radiation,0.57963,0.01285,0.00425,0.02131,-0.00023,0.02594,0.996
+xgb_aft,freeze|ECOG,0.56863,0.00186,-0.01382,0.01796,-0.0222,0.02592,0.586
+xgb_aft,remove|metastasis sites,0.5191,-0.04767,-0.06339,-0.03163,-0.07205,-0.0233,0.0
+xgb_aft,remove|receptors and grade,0.54729,-0.01948,-0.0316,-0.00811,-0.03726,-0.0017,0.0
+xgb_aft,remove|diagnosis,0.56272,-0.00405,-0.0112,0.00277,-0.01483,0.00674,0.135
+xgb_aft,remove|age and menopause,0.55267,-0.0141,-0.02457,-0.00361,-0.02982,0.00162,0.002
+xgb_aft,remove|current therapy,0.55874,-0.00803,-0.0147,-0.00113,-0.01845,0.0024,0.011
+xgb_aft,remove|dose action,0.56994,0.00316,-0.00351,0.01016,-0.00721,0.01354,0.821
+xgb_aft,remove|event and drug counts,0.58353,0.01675,-0.00328,0.03738,-0.01401,0.04752,0.953
+xgb_aft,remove|prior drugs,0.56399,-0.00278,-0.0094,0.00398,-0.0131,0.00753,0.231
+xgb_aft,remove|prior surgery and radiation,0.57744,0.01067,0.00116,0.01939,-0.00277,0.0241,0.986
+xgb_aft,remove|ECOG,0.55247,-0.0143,-0.03022,0.00201,-0.03868,0.01008,0.047
+xgb_aft,small leaves|,0.56953,0.00275,-0.00567,0.0113,-0.01029,0.0158,0.735
+xgb_aft,small leaves|prior drugs frozen,0.56953,0.00275,-0.00567,0.0113,-0.01029,0.0158,0.735
+martingale_trees,as is|,0.57153,0.0,0.0,0.0,0.0,0.0,0.0
+martingale_trees,trained on recurrent|,0.6258,0.05427,0.02007,0.09015,0.00063,0.10791,0.999
+martingale_trees,freeze|metastasis sites,0.51046,-0.06107,-0.08295,-0.04047,-0.09227,-0.02987,0.0
+martingale_trees,freeze|receptors and grade,0.56261,-0.00892,-0.01627,-0.00176,-0.0197,0.00185,0.005
+martingale_trees,freeze|diagnosis,0.57108,-0.00045,-0.00153,0.00048,-0.00194,0.00104,0.174
+martingale_trees,freeze|age and menopause,0.5661,-0.00543,-0.00847,-0.00247,-0.00974,-0.00111,0.0
+martingale_trees,freeze|current therapy,0.57507,0.00354,-0.00148,0.00847,-0.00395,0.01104,0.923
+martingale_trees,freeze|dose action,0.58317,0.01163,0.00403,0.01995,-0.00048,0.02375,0.998
+martingale_trees,freeze|event and drug counts,0.58051,0.00898,-0.00135,0.01931,-0.00695,0.02491,0.95
+martingale_trees,freeze|prior drugs,0.57153,0.0,0.0,0.0,0.0,0.0,0.0
+martingale_trees,freeze|prior surgery and radiation,0.5763,0.00477,-0.00936,0.01849,-0.01568,0.02522,0.773
+martingale_trees,freeze|ECOG,0.56787,-0.00367,-0.02051,0.01483,-0.0304,0.02306,0.329
+martingale_trees,remove|metastasis sites,0.52247,-0.04906,-0.07018,-0.02864,-0.08031,-0.01782,0.0
+martingale_trees,remove|receptors and grade,0.56182,-0.00971,-0.01767,-0.00146,-0.02212,0.00271,0.006
+martingale_trees,remove|diagnosis,0.57144,-9e-05,-0.00339,0.00305,-0.00496,0.00477,0.47
+martingale_trees,remove|age and menopause,0.56637,-0.00516,-0.00966,-0.00047,-0.01193,0.00162,0.011
+martingale_trees,remove|current therapy,0.58101,0.00948,0.00305,0.01564,5e-05,0.01892,0.997
+martingale_trees,remove|dose action,0.57432,0.00279,-0.00533,0.01066,-0.00949,0.01507,0.739
+martingale_trees,remove|event and drug counts,0.57706,0.00553,-0.00518,0.01687,-0.01139,0.02244,0.834
+martingale_trees,remove|prior drugs,0.57515,0.00362,0.00013,0.00719,-0.00174,0.00899,0.978
+martingale_trees,remove|prior surgery and radiation,0.57856,0.00703,-0.00716,0.02021,-0.01296,0.02702,0.865
+martingale_trees,remove|ECOG,0.574,0.00246,-0.01628,0.02187,-0.02623,0.03115,0.577
+martingale_trees,small leaves|,0.56612,-0.00541,-0.02628,0.0158,-0.03683,0.02601,0.311
+martingale_trees,small leaves|prior drugs frozen,0.5648,-0.00673,-0.02671,0.01347,-0.03691,0.02344,0.262
