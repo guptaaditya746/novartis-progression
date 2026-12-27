@@ -35,6 +35,33 @@ def intervals(table, title, note, path, low="all_low", high="all_high"):
     fig.savefig(REPORTS / "figures" / path)
 
 
+def wide(path):
+    """Turn a (test, model) table into one row per model with cv_ and shift_ columns."""
+    table = pd.read_csv(REPORTS / path, index_col=[0, 1]).unstack(0)
+    table.columns = [f"{test}_{column}" for column, test in table.columns]
+    return table
+
+
+def blend_weights():
+    """One dot per split: how much weight each model was given."""
+    weights = pd.read_csv(REPORTS / "blending_weights.csv", index_col=0)
+    fig, ax = plt.subplots(figsize=(8, 3.6))
+    for y, model in enumerate(reversed(weights.columns)):
+        ax.plot(weights[model], [y] * len(weights), "o", color=BLUE, alpha=0.35, markersize=8, markeredgewidth=0)
+    ax.axvline(1 / weights.shape[1], color=INK, linewidth=1)
+    names = {"cox": "Cox", "tabpfn_martingale": "TabPFN", **MODEL_NAMES}
+    ax.set_yticks(range(weights.shape[1]), [names[m] for m in reversed(weights.columns)])
+    ax.set_xlabel("Learned weight")
+    ax.grid(axis="x", color="#ececec")
+    ax.set_axisbelow(True)
+    ax.spines[["top", "right", "left"]].set_visible(False)
+    ax.tick_params(length=0)
+    fig.suptitle("Learned blend weights change a lot from split to split", x=0.01, ha="left", fontsize=12.5)
+    fig.text(0.01, -0.03, "One dot per split (21). Black line: equal weights.", color=MUTED, fontsize=9, va="top")
+    fig.tight_layout()
+    fig.savefig(REPORTS / "figures/blend_weights.png")
+
+
 def calibration():
     """Predicted against observed share still progression-free. On the diagonal = the percentages are right."""
     groups = pd.read_csv(REPORTS / "calibration_groups.csv").query("model == 'blend calibrated'")
@@ -74,9 +101,11 @@ if __name__ == "__main__":
     intervals(groups, "No new feature group is proven; metastasis sites matter most",
               "Zero line = current 38 features. Bars: 95% intervals that hold for all rows at once. Blue: clear of zero.",
               "feature_groups.png")
-    tuning = pd.read_csv(REPORTS / "tuning.csv", index_col=[0, 1]).unstack(0)
-    tuning.columns = [f"{test}_{column}" for column, test in tuning.columns]
-    tuning = tuning.rename(index={"cox": "Cox", **MODEL_NAMES}).loc[["Cox", "XGBoost", "Cox + XGBoost"]]
+    tuning = wide("tuning.csv").rename(index={"cox": "Cox", **MODEL_NAMES}).loc[["Cox", "XGBoost", "Cox + XGBoost"]]
     intervals(tuning, "Tuning did not help, and it made XGBoost worse",
               "Zero line = our current settings. Bars: 95% intervals. Blue: clear of zero.", "tuning.png", "low", "high")
     calibration()
+    blending = pd.read_csv(REPORTS / "blending.csv", index_col=0).drop(index="equal weights")
+    intervals(blending.rename(index=lambda name: name[0].upper() + name[1:]), "Learned weights do not beat equal weights",
+              "Zero line = equal weights, six models. Bars: 95% intervals that hold for all rows at once.", "blending.png")
+    blend_weights()

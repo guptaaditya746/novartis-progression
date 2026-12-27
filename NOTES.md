@@ -317,6 +317,38 @@ Five-family blend (no TabPFN) on patients not used for training. "Same chance" g
 - **For the competition this changes nothing**, because only the order counts. In a hospital I would recalibrate on local patients first.
 - **Limits:** the intervals do not refit the models or the censoring curve. Each shift group is a fairly small sample, so part of its error is chance.
 
+### 6j. Blending: equal weights against learned weights (`scripts/run_blending.py`)
+
+Can we do better than a plain average of our six models (five families + TabPFN)? "Stacking" learns how much to trust each model.
+
+```mermaid
+flowchart LR
+    A[Training part] --> B[5 inner folds:<br/>each model scores<br/>patients it has not seen]
+    B --> C[Learn one weight<br/>per model]
+    A --> D[Refit all six models]
+    C --> E[Weighted average]
+    D --> E
+    E --> F[Score on<br/>held-out patients]
+```
+
+| Blend | CV | vs equal weights | 95% interval, all | Shift | vs equal weights | 95% interval, all |
+|---|---:|---:|---|---:|---:|---|
+| Equal weights (submitted) | 0.6440 | | | 0.6158 | | |
+| Learned weights | 0.6430 | -0.001 | -0.004 to +0.002 | 0.6170 | +0.001 | -0.003 to +0.006 |
+| Halfway between the two | 0.6440 | -0.000 | -0.002 to +0.002 | 0.6172 | +0.001 | -0.001 to +0.004 |
+| Only the best single model | 0.6406 | -0.003 | -0.011 to +0.004 | 0.6135 | -0.002 | -0.010 to +0.006 |
+| Equal weights without TabPFN | 0.6428 | -0.001 | -0.003 to +0.001 | 0.6163 | +0.001 | -0.002 to +0.003 |
+
+![Learned against equal weights](reports/figures/blending.png)
+![Learned weights per split](reports/figures/blend_weights.png)
+
+- **Learned weights do not beat equal weights.** Every interval includes zero and every gain is under 0.005. Decision: keep equal weights.
+- **The learned weights jump around:** TabPFN gets between 0 and 0.69, depending on the split. The six models rank patients in similar ways, so the data
+  cannot say who deserves the credit. Equal weights have nothing to learn, so they cannot learn noise.
+- **TabPFN is still unproven inside the blend** (0.001 on CV, nothing under shift). This agrees with 6d.
+- **Method:** a Cox model on the six models' ranks, without negative weights, using out-of-fold scores only. Learning weights on scores of already seen patients would reward the model that overfits most.
+- **Limit:** we tried one way of learning weights. With far more patients, stacking may well win.
+
 ## 7. Models map
 
 **The big idea:** most algorithms cannot handle "we stopped watching this patient". Each family below solves that differently.
@@ -521,7 +553,7 @@ Every step ends with a result in these notes, whether it worked or not.
 - [x] B. **Tuning done honestly:** no gain. Tuned XGBoost is worse than our simple settings on both tests (6h)
 - [x] C. **Features that survive shift:** none of nine new groups is proven, none adopted (6g)
 - [ ] D. **Domain adaptation:** weight training patients by similarity to the target group
-- [ ] E. **Blending:** equal weights against learned weights (stacking)
+- [x] E. **Blending:** learned weights do not beat equal weights (6j)
 - [x] F. **Beyond the C-index:** percentages are about right on random patients, but 6-10 points off on new kinds of patients (6i)
 - [x] G. **API:** percentiles now come from out-of-fold predictions
 - [ ] H. **Interview kit:** model answers to every question, a 60-second pitch, CV bullet points
