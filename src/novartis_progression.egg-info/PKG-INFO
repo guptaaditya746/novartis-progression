@@ -1,0 +1,16 @@
+Metadata-Version: 2.4
+Name: novartis-progression
+Version: 0.1.0
+Summary: Early prediction of breast cancer progression: survival ranking under domain shift
+Requires-Python: >=3.11
+Requires-Dist: pandas
+Requires-Dist: scipy
+Requires-Dist: scikit-learn
+Requires-Dist: xgboost
+Provides-Extra: dev
+Requires-Dist: pytest; extra == "dev"
+Requires-Dist: lifelines; extra == "dev"
+Requires-Dist: lightgbm; extra == "dev"
+Requires-Dist: shap; extra == "dev"
+Requires-Dist: matplotlib; extra == "dev"
+Requires-Dist: jupyterlab; extra == "dev"

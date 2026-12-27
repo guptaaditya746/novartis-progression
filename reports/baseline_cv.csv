@@ -1,0 +1,9 @@
+,cv_cindex,fold_std,vs_reference,folds_won
+cox | ecog,0.53638,0.02003,-0.09421,0
+cox | history,0.6266,0.03201,-0.00399,3
+cox | history+ecog,0.63059,0.0305,0.0,0
+cox | all,0.62429,0.0235,-0.0063,6
+xgb | history+ecog,0.63355,0.03047,0.00296,10
+xgb | all,0.61784,0.03015,-0.01275,3
+cox+xgb | history+ecog,0.63749,0.03146,0.0069,11
+cox+xgb | all,0.627,0.02628,-0.00359,6

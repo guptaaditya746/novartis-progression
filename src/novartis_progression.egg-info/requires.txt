@@ -1,0 +1,12 @@
+pandas
+scipy
+scikit-learn
+xgboost
+
+[dev]
+pytest
+lifelines
+lightgbm
+shap
+matplotlib
+jupyterlab

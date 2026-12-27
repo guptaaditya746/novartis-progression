@@ -1,0 +1,128 @@
+# Study notes: Novartis breast cancer progression
+
+The one file to follow. Work top to bottom, tick boxes, and write answers in your own words.
+
+**Now:** stage 1 (data and first baseline) · **Next:** first Kaggle submission
+**Deadlines (23:59 UTC):** join/merge 11 Mar 2027 · final submission 18 Mar 2027 · 3 submissions per day
+
+## 1. The problem in five lines
+
+- **Input:** patient history plus the first 99 days of treatment.
+- **Output:** one risk score per patient. Higher means the disease gets worse sooner. Only the order matters.
+- **Train:** 1,146 patients, all from a real-world registry (`STUDYTYPE` 2).
+- **Hidden test:** about 574 registry patients and 346 clinical-trial patients (`STUDYTYPE` 1).
+- **Score:** the average of the C-index in each study. Half the score comes from a kind of patient we never train on.
+
+## 2. Concepts to learn first
+
+| Concept | Plain meaning | Where it shows up here |
+|---|---|---|
+| Censoring | We stopped watching before the disease got worse. We know "at least this long", not the real time | 47% of training patients |
+| C-index | Of all pairs we can order, the share ordered correctly. 0.5 is random, 1.0 is perfect | `metric.py` |
+| Cox model | Learns how each feature multiplies risk, without modelling the time itself | `RidgeCox` in `models.py` |
+| Risk set | Everyone still being watched at a given moment | `cox_loss` |
+| Landmark analysis | Fix a day (99), use only what was known by then, predict what comes after | `validate` in `data.py` |
+| Domain shift | Test patients differ from training patients | Registry vs trial |
+| Leakage | The model sees information it would not have in real life | Section 5 |
+| Ablation | Remove or add one thing and measure the change | Section 6 |
+
+## 3. Reading path (no code running needed)
+
+For each one, write three lines in section 8: what they did, why, and one thing you doubt.
+
+### Discussions
+- [ ] [What Are We Generalizing To?](https://www.kaggle.com/competitions/novartis-breastcancer/discussion/772141): should you trust local validation or the leaderboard? Read this first.
+- [ ] [Real world to clinical trial domain shift](https://www.kaggle.com/competitions/novartis-breastcancer/discussion/770784): uses published trials to reason about the hidden patients.
+- [ ] [Yet another data leak competition?](https://www.kaggle.com/competitions/novartis-breastcancer/discussion/773131): argues that public scores near 0.80 imply an unrealistic trial C-index of about 0.94. A suspicion, not proven.
+- [ ] [Almost everyone is tied at 0.71](https://www.kaggle.com/competitions/novartis-breastcancer/discussion/770075): score noise and ties.
+- [ ] [External data under rule C(7)](https://www.kaggle.com/competitions/novartis-breastcancer/discussion/769844): what outside data is allowed.
+
+### Notebooks
+Claude has read the text of the ones marked (read). The others are picked by title and votes only.
+- [ ] [The First 100 Days: Deep EDA](https://www.kaggle.com/code/evgendvorkin/the-first-100-days-breast-cancer-deep-eda): start here to get a feel for the data.
+- [ ] [XGBoost Cox starter with 5-fold CV](https://www.kaggle.com/code/dansmirnov03/novartis-xgboost-cox-starter-with-5-fold-cv): short, compare it with our `XGBCox`.
+- [ ] [Compact Clinical Cox, No Missing Flags](https://www.kaggle.com/code/malyshevdanil/novartis-compact-clinical-cox-no-missing-flags) (read): the author publicly corrects their own selection bias. A great lesson.
+- [ ] [What Survives Distribution Shift](https://www.kaggle.com/code/areebbb/novartis-what-survives-distribution-shift-0-73) (read): local gains that failed on the leaderboard, with stress tests.
+- [ ] [Is 0.73 Better Than 0.71?](https://www.kaggle.com/code/superduperspacezebra/novartis-is-0-73-better-than-0-71-test-bench) (read): when a score gap means something.
+- [ ] [Rank 1 Breasts and Hope Ensemble](https://www.kaggle.com/code/prvsiyan/rank-1-breasts-and-hope-ensemble): read last, as an example of heavy ensembling.
+
+## 4. What the community has learned so far
+
+As of 27 Dec 2026. These are participants' claims, not things we have checked.
+
+- Honest models tend to land around 0.63-0.65 in local validation and 0.70-0.71 on the public leaderboard.
+- The public leaderboard uses about 35% of test patients, roughly 121 trial and 201 registry. A 0.01 gap is often noise.
+- Several people improved local validation and scored *worse* publicly.
+- Some 0.73 notebooks use blend weights worked out from 22 public scores. That fits the public leaderboard, so it may drop on the private one. We should not copy it blindly.
+
+## 5. Our data findings (stage 1)
+
+| Finding | What we did about it |
+|---|---|
+| 53% of patients progressed; median time to progression is about 1,108 days | Use survival models, not plain regression |
+| `THERAPY5` and other trial-only columns are all zero in training (61 constant columns) | A model cannot learn from them; dropped |
+| `HISTGRAD` = 99 means "unknown", not a high grade | Turned into missing |
+| No row in a prior-treatment table means no confirmed treatment | Counted as 0 |
+| Only one visit is not the same as "no change" | Change stays missing |
+| 78% have a quality-of-life score, but over 60% lack a usable change | One likely reason those features add noise |
+| No records after day 99 in the tables | Checked on every load, so leakage would stop the run |
+
+**How we prevent leakage:** features use only the patient's own rows. Everything learned (medians, clipping, scaling, weights) is fitted inside each training fold, and a test checks it.
+
+## 6. Experiment log
+
+Same 15 folds for every row (5-fold, repeated 3 times). Registry patients only, so this says nothing direct about the trial half.
+
+| # | Model | Features | CV C-index | vs reference | Folds won |
+|---|---|---|---:|---:|---:|
+| 1 | Cox | ECOG only | 0.5364 | -0.0942 | 0/15 |
+| 2 | Cox | history | 0.6266 | -0.0040 | 3/15 |
+| 3 | Cox (reference) | history + ECOG | 0.6306 | - | - |
+| 4 | Cox | all | 0.6243 | -0.0063 | 6/15 |
+| 5 | XGBoost Cox | history + ECOG | 0.6335 | +0.0030 | 10/15 |
+| 6 | XGBoost Cox | all | 0.6178 | -0.0127 | 3/15 |
+| 7 | **Cox + XGBoost** | **history + ECOG** | **0.6375** | **+0.0069** | **11/15** |
+| 8 | Cox + XGBoost | all | 0.6270 | -0.0036 | 6/15 |
+
+**What it shows**
+- Medical history carries most of the signal. ECOG alone is weak but adds a little.
+- Adding all visit data made both models worse here: 65 features is a lot for 1,146 patients.
+- A simple Cox nearly matches boosted trees, and blending the two is best.
+
+**Be careful:** scores vary by about 0.03 between folds, and the folds overlap. We also picked the best of 8 rows, so 0.6375 is slightly optimistic. Treat gains under 0.005 as unproven.
+
+## 7. Interview questions from this stage
+
+Answer out loud in under 90 seconds, then write your version.
+
+1. Why not predict the number of days with normal regression?
+   > *your answer*
+2. What is the C-index, and how is it related to AUC?
+   > *your answer*
+3. How did you make sure there was no data leakage?
+   > *your answer*
+4. Why did adding more features make the model worse?
+   > *your answer*
+5. Why compare models on the same folds instead of comparing two averages?
+   > *your answer*
+6. Your test data comes from a different population. What do you do?
+   > *your answer*
+7. Why average ranks instead of raw predictions?
+   > *your answer*
+
+**Code to explain line by line:** `cindex` in `metric.py`, then `cox_loss` in `models.py`.
+
+## 8. My reading notes
+
+| Date | Resource | What they did and why | What I doubt |
+|---|---|---|---|
+| | | | |
+
+## 9. Roadmap
+
+- [x] Stage 1: data checks, features, metric, tests, first baseline
+- [ ] First submission: package the blend as an offline Kaggle notebook, ranking inside each study
+- [ ] Stage 2: validation that imitates the shift (hold out whole patient groups)
+- [ ] Stage 3: stronger models and ablations (CatBoost, random survival forest, pairwise ranking)
+- [ ] Stage 4: explainability, comparing several libraries on the same model
+- [ ] Stage 5: engineering (MLflow, FastAPI, Docker, CI, drift checks)

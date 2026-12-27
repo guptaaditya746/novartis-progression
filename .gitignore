@@ -1,0 +1,13 @@
+data/
+.venv/
+resources/notebooks/
+resources/discussions/
+resources/pages/
+submissions/
+mlruns/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+.env
+*token*
