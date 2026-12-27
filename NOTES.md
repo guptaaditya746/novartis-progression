@@ -2,7 +2,7 @@
 
 The one file to follow. Work top to bottom, tick boxes, and write answers in your own words.
 
-**Now:** stage 1 (data and first baseline) · **Next:** first Kaggle submission
+**Now:** models, steps 1-3 done · **Next:** neural and foundation models (steps 4-6), first Kaggle submission
 **Deadlines (23:59 UTC):** join/merge 11 Mar 2027 · final submission 18 Mar 2027 · 3 submissions per day
 
 ## 1. The problem in five lines
@@ -28,7 +28,7 @@ The one file to follow. Work top to bottom, tick boxes, and write answers in you
 
 ## 3. Reading path (no code running needed)
 
-For each one, write three lines in section 8: what they did, why, and one thing you doubt.
+For each one, write three lines in section 9: what they did, why, and one thing you doubt.
 
 ### Discussions
 - [ ] [What Are We Generalizing To?](https://www.kaggle.com/competitions/novartis-breastcancer/discussion/772141): should you trust local validation or the leaderboard? Read this first.
@@ -84,14 +84,61 @@ Same 15 folds for every row (5-fold, repeated 3 times). Registry patients only, 
 | 7 | **Cox + XGBoost** | **history + ECOG** | **0.6375** | **+0.0069** | **11/15** |
 | 8 | Cox + XGBoost | all | 0.6270 | -0.0036 | 6/15 |
 
+Second run, all on history + ECOG, same folds. Default-style settings, nothing tuned.
+
+| # | Model | CV C-index | vs Cox | Folds won |
+|---|---|---:|---:|---:|
+| 9 | Random survival forest | 0.6365 | +0.0059 | 10/15 |
+| 10 | XGBoost AFT | 0.6362 | +0.0056 | 10/15 |
+| 11 | Extra trees on martingale residuals | 0.6360 | +0.0055 | 9/15 |
+| 12 | Pairwise ridge | 0.6336 | +0.0030 | 12/15 |
+| 13 | CatBoost Cox | 0.6171 | -0.0135 | 6/15 |
+
 **What it shows**
+- Runs 9-12: very different methods land within 0.003 of each other. The data is the limit, not the algorithm.
+- CatBoost is worst with these settings. That may be overfitting (depth 4, 400 rounds), so tune it before judging it.
 - Medical history carries most of the signal. ECOG alone is weak but adds a little.
 - Adding all visit data made both models worse here: 65 features is a lot for 1,146 patients.
 - A simple Cox nearly matches boosted trees, and blending the two is best.
 
 **Be careful:** scores vary by about 0.03 between folds, and the folds overlap. We also picked the best of 8 rows, so 0.6375 is slightly optimistic. Treat gains under 0.005 as unproven.
 
-## 7. Interview questions from this stage
+## 7. Models map
+
+**The big idea:** most algorithms cannot handle "we stopped watching this patient". Each family below solves that differently.
+Code for steps 1-3 is in `src/novartis/models.py`.
+
+| Step | Family | How it handles censoring | Status |
+|---|---|---|---|
+| 1 | Cox (linear, XGBoost, CatBoost) | At each progression, compare that patient with everyone still being watched | done |
+| 2a | Random survival forest | Splits patients into groups whose survival curves differ most | done |
+| 2b | AFT | Predicts log time; a censored patient only gives a lower bound | done |
+| 2c | Martingale residuals | Observed minus expected events becomes a normal regression target | done |
+| 3 | Pairwise ranking | Trains only on pairs whose order is known, close to the metric | done |
+| 4a | DeepSurv, DeepHit | Neural net with the Cox loss, or with a distribution over time bins | next |
+| 4b | Discrete-time hazard | One row per patient per time interval, then normal classification | next |
+| 4c | Horizon classifiers | "Progressed by day h?", reweighted for patients lost earlier (IPCW) | next |
+| 5 | TabPFN v2 | Pretrained; needs a converted target such as 2c or 4c | next |
+| 6 | SurvivalPFN | Pretrained on synthetic survival data; takes censoring directly | next |
+| 7 | Blending | Average ranks of models that make different mistakes | started |
+
+### What public notebooks say (24 collected; nothing re-run)
+- SurvivalPFN runs in 16 notebooks. One author reports +0.0005 on normal validation and +0.002 to +0.014 on held-out patient groups. Weak but promising for the shift.
+- TabPFN: no clear gain shown. TabICL (0.608) and DeepSurv (0.637) did not beat simple models, by one author's account.
+- Nobody trained a random survival forest or DeepHit, so our results there are our own.
+- The strongest public ensembles use **negative weights solved from leaderboard scores**. The author's own simulation found a public gain and no average private gain.
+
+### Bugs to find (great interview practice)
+Reported by the mapping agents from reading the code. Confirm each one yourself.
+- [ ] [GBSurvivalAnalysis notebook](https://www.kaggle.com/code/mpwolke/breast-cancer-harrell-s-c-index-gbsurvivalanalysis), cell 23: which column is used as survival time?
+- [ ] [Multi-paradigm Cox-AFT](https://www.kaggle.com/code/avikdas567/landmark-pfs-prediction-via-multi-paradigm-cox-aft), cells 26, 28 and 34: does a high prediction mean high or low risk?
+- [ ] Same notebook, cell 29: how is the best epoch chosen, and why does that make the score too good?
+
+### Rules to respect
+- Participants report that the organisers advised against non-commercial models. That covers TabPFN 2.5 and newer, so use TabPFN v2.
+- Do not try to work out what masked codes mean. Participants report that the organisers asked people not to.
+
+## 8. Interview questions from this stage
 
 Answer out loud in under 90 seconds, then write your version.
 
@@ -109,20 +156,28 @@ Answer out loud in under 90 seconds, then write your version.
    > *your answer*
 7. Why average ranks instead of raw predictions?
    > *your answer*
+8. Name three ways to train on censored data, and one weakness of each.
+   > *your answer*
+9. What is a martingale residual, and why does it let you use any regression model?
+   > *your answer*
+10. If C-index is the metric, why not optimise it directly?
+   > *your answer*
+11. Five different models score almost the same. What does that tell you?
+   > *your answer*
 
-**Code to explain line by line:** `cindex` in `metric.py`, then `cox_loss` in `models.py`.
+**Code to explain line by line:** `cindex` in `metric.py`, then `cox_loss`, `martingale_residuals` and `pairwise_loss` in `models.py`.
 
-## 8. My reading notes
+## 9. My reading notes
 
 | Date | Resource | What they did and why | What I doubt |
 |---|---|---|---|
 | | | | |
 
-## 9. Roadmap
+## 10. Roadmap
 
 - [x] Stage 1: data checks, features, metric, tests, first baseline
 - [ ] First submission: package the blend as an offline Kaggle notebook, ranking inside each study
 - [ ] Stage 2: validation that imitates the shift (hold out whole patient groups)
-- [ ] Stage 3: stronger models and ablations (CatBoost, random survival forest, pairwise ranking)
+- [ ] Stage 3: models, following the map in section 7 (steps 1-3 done)
 - [ ] Stage 4: explainability, comparing several libraries on the same model
 - [ ] Stage 5: engineering (MLflow, FastAPI, Docker, CI, drift checks)

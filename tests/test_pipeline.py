@@ -7,7 +7,7 @@ from lifelines.utils import concordance_index
 from novartis.data import DAY_COLUMNS, ID, validate
 from novartis.features import baseline_last_change
 from novartis.metric import cindex, competition_score
-from novartis.models import RidgeCox, cox_loss
+from novartis.models import PairwiseRidge, RidgeCox, cox_loss, martingale_residuals, pairwise_loss
 
 
 @pytest.fixture
@@ -71,3 +71,21 @@ def test_validate_rejects_records_after_landmark():
     tables["VS"]["VSTESTDAY"] = 100
     with pytest.raises(ValueError, match="leakage"):
         validate(patients, tables)
+
+
+def test_pairwise_gradient_matches_finite_differences(survival):
+    X, time, event = survival
+    first, second = np.nonzero((time[:, None] < time) & (event[:, None] == 1))
+    args, beta, eps = (X.to_numpy(), first, second, 0.1), np.array([0.3, -0.2, 0.1]), 1e-6
+    numeric = [(pairwise_loss(beta + eps * d, *args)[0] - pairwise_loss(beta - eps * d, *args)[0]) / (2 * eps) for d in np.eye(3)]
+    np.testing.assert_allclose(pairwise_loss(beta, *args)[1], numeric, atol=1e-6)
+
+
+def test_pairwise_model_ranks_earlier_events_higher(survival):
+    X, time, event = survival
+    assert cindex(time, event, PairwiseRidge(l2=0.01).fit(X, time, event).predict(X)) > 0.6
+
+
+def test_martingale_residuals_sum_to_zero(survival):
+    _, time, event = survival
+    assert martingale_residuals(time, event).sum() == pytest.approx(0, abs=1e-9)

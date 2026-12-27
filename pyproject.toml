@@ -3,7 +3,7 @@ name = "novartis-progression"
 version = "0.1.0"
 description = "Early prediction of breast cancer progression: survival ranking under domain shift"
 requires-python = ">=3.11"
-dependencies = ["pandas", "scipy", "scikit-learn", "xgboost"]
+dependencies = ["pandas", "scipy", "scikit-learn", "xgboost", "catboost", "scikit-survival"]
 
 [project.optional-dependencies]
 dev = ["pytest", "lifelines", "lightgbm", "shap", "matplotlib", "jupyterlab"]

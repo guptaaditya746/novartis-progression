@@ -11,7 +11,7 @@ Built for the Kaggle competition [Novartis - Breast Cancer Progression Predictio
 uv venv && uv pip install -e ".[dev]"
 kaggle competitions download -c novartis-breastcancer -p data/raw && unzip data/raw/*.zip -d data/raw
 .venv/bin/pytest -q
-.venv/bin/python scripts/run_baseline.py   # about 15 seconds
+.venv/bin/python scripts/run_experiments.py baseline   # or: models
 ```
 
 ## Layout
