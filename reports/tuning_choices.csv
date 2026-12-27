@@ -1,0 +1,43 @@
+split,family,params,inner,inner_default
+fold 00,cox,{'l2': 1.0},0.64169,0.64029
+fold 00,xgb,"{'rounds': 500, 'eta': 0.02, 'max_depth': 2, 'min_child_weight': 10, 'subsample': 0.7, 'colsample_bytree': 0.2, 'lambda': 30.0}",0.64163,0.63513
+fold 01,cox,{'l2': 1.0},0.62457,0.6231
+fold 01,xgb,"{'rounds': 200, 'eta': 0.05, 'max_depth': 2, 'min_child_weight': 20, 'subsample': 0.5, 'colsample_bytree': 0.2, 'lambda': 30.0}",0.62989,0.62377
+fold 02,cox,{'l2': 0.003},0.61654,0.61521
+fold 02,xgb,"{'rounds': 800, 'eta': 0.03, 'max_depth': 1, 'min_child_weight': 5, 'subsample': 0.9, 'colsample_bytree': 0.7, 'lambda': 1.0}",0.62175,0.62135
+fold 03,cox,{},0.63984,0.63984
+fold 03,xgb,"{'rounds': 500, 'eta': 0.03, 'max_depth': 3, 'min_child_weight': 5, 'subsample': 0.9, 'colsample_bytree': 0.4, 'lambda': 5.0}",0.65487,0.64841
+fold 04,cox,{'l2': 1.0},0.62604,0.62391
+fold 04,xgb,"{'rounds': 200, 'eta': 0.05, 'max_depth': 1, 'min_child_weight': 5, 'subsample': 0.5, 'colsample_bytree': 0.2, 'lambda': 30.0}",0.64024,0.63336
+fold 05,cox,{'l2': 1.0},0.60452,0.60342
+fold 05,xgb,"{'rounds': 200, 'eta': 0.05, 'max_depth': 2, 'min_child_weight': 20, 'subsample': 0.5, 'colsample_bytree': 0.2, 'lambda': 30.0}",0.61318,0.6123
+fold 06,cox,{'l2': 1.0},0.6383,0.63786
+fold 06,xgb,"{'rounds': 100, 'eta': 0.01, 'max_depth': 4, 'min_child_weight': 20, 'subsample': 0.9, 'colsample_bytree': 0.7, 'lambda': 30.0}",0.65439,0.65175
+fold 07,cox,{'l2': 1.0},0.63128,0.63073
+fold 07,xgb,"{'rounds': 200, 'eta': 0.05, 'max_depth': 2, 'min_child_weight': 20, 'subsample': 0.5, 'colsample_bytree': 0.2, 'lambda': 30.0}",0.63693,0.63115
+fold 08,cox,{'l2': 1.0},0.62032,0.61878
+fold 08,xgb,"{'rounds': 100, 'eta': 0.05, 'max_depth': 3, 'min_child_weight': 1, 'subsample': 0.7, 'colsample_bytree': 0.7, 'lambda': 1.0}",0.63486,0.61797
+fold 09,cox,{},0.64215,0.64215
+fold 09,xgb,"{'rounds': 200, 'eta': 0.05, 'max_depth': 2, 'min_child_weight': 20, 'subsample': 0.5, 'colsample_bytree': 0.2, 'lambda': 30.0}",0.64437,0.63553
+fold 10,cox,{'l2': 1.0},0.62989,0.62781
+fold 10,xgb,"{'rounds': 100, 'eta': 0.03, 'max_depth': 2, 'min_child_weight': 5, 'subsample': 0.7, 'colsample_bytree': 0.4, 'lambda': 10.0}",0.63507,0.6286
+fold 11,cox,{'l2': 1.0},0.62626,0.62415
+fold 11,xgb,"{'rounds': 300, 'eta': 0.05, 'max_depth': 4, 'min_child_weight': 5, 'subsample': 0.5, 'colsample_bytree': 0.4, 'lambda': 100.0}",0.62836,0.62274
+fold 12,cox,{},0.63136,0.63136
+fold 12,xgb,"{'rounds': 100, 'eta': 0.05, 'max_depth': 4, 'min_child_weight': 1, 'subsample': 0.7, 'colsample_bytree': 0.7, 'lambda': 1.0}",0.64338,0.6399
+fold 13,cox,{'l2': 1.0},0.62697,0.62468
+fold 13,xgb,"{'rounds': 100, 'eta': 0.05, 'max_depth': 3, 'min_child_weight': 1, 'subsample': 0.7, 'colsample_bytree': 0.7, 'lambda': 1.0}",0.63308,0.62335
+fold 14,cox,{'l2': 1.0},0.64249,0.64054
+fold 14,xgb,"{'rounds': 200, 'eta': 0.05, 'max_depth': 2, 'min_child_weight': 20, 'subsample': 0.5, 'colsample_bytree': 0.2, 'lambda': 30.0}",0.64772,0.64391
+test on ECOG 0,cox,{},0.61591,0.61591
+test on ECOG 0,xgb,"{'rounds': 300, 'eta': 0.01, 'max_depth': 2, 'min_child_weight': 10, 'subsample': 0.7, 'colsample_bytree': 0.4, 'lambda': 1.0}",0.6192,0.6167
+test on ECOG 1+,cox,{'l2': 1.0},0.6139,0.60817
+test on ECOG 1+,xgb,"{'rounds': 500, 'eta': 0.05, 'max_depth': 4, 'min_child_weight': 1, 'subsample': 0.5, 'colsample_bytree': 1.0, 'lambda': 1.0}",0.64025,0.63431
+test on age 70+,cox,{},0.59845,0.59845
+test on age 70+,xgb,"{'rounds': 800, 'eta': 0.03, 'max_depth': 1, 'min_child_weight': 5, 'subsample': 0.9, 'colsample_bytree': 0.7, 'lambda': 1.0}",0.61723,0.61718
+test on age under 70,cox,{},0.66019,0.66019
+test on age under 70,xgb,"{'rounds': 500, 'eta': 0.03, 'max_depth': 4, 'min_child_weight': 1, 'subsample': 0.5, 'colsample_bytree': 1.0, 'lambda': 1.0}",0.65787,0.6454
+test on de novo,cox,{'l2': 1.0},0.65121,0.65102
+test on de novo,xgb,{},0.65335,0.65335
+test on recurrent,cox,{'l2': 0.01},0.5727,0.56908
+test on recurrent,xgb,"{'rounds': 300, 'eta': 0.03, 'max_depth': 4, 'min_child_weight': 40, 'subsample': 0.7, 'colsample_bytree': 0.4, 'lambda': 10.0}",0.5761,0.56042

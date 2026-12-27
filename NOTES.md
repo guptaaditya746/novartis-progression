@@ -257,6 +257,25 @@ flowchart TB
 - **What clearly matters among the current features:** metastasis sites. Removing them costs about 0.02 on both tests.
 - Vital signs, weight, ECG and quality of life showed no gain.
 
+### 6h. Tuning: more search, worse model (`scripts/run_tuning.py`)
+
+Nested cross-validation: for each of the 21 splits, 5 inner folds *inside the training part* choose the best of 9 Cox penalties and
+40 random XGBoost settings (our current settings are always one of the options). The winner is then scored on patients that took no part in the choice.
+
+| Tuned minus current settings | CV | 95% interval | Shift | 95% interval |
+|---|---:|---|---:|---|
+| Cox | -0.001 | -0.004 to +0.002 | -0.001 | -0.003 to +0.000 |
+| XGBoost | **-0.006** | -0.012 to -0.001 | **-0.009** | -0.016 to -0.002 |
+| Cox + XGBoost | -0.003 | -0.007 to +0.000 | -0.003 | -0.008 to +0.001 |
+
+- **Tuning did not help, and it made XGBoost worse.** Decision: keep the current settings.
+- **The inner folds promised +0.006 for XGBoost, and we got -0.006 (CV) and -0.009 (shift).** The best of 40 noisy scores is partly just the luckiest one.
+  Someone who reports the inner score would have announced a gain that does not exist.
+- **The choice is unstable:** XGBoost got 15 different winning settings in 21 splits, from 1-level to 4-level trees. The data cannot tell these settings apart.
+- **In plain words:** with about 600 progressions, sensible simple settings beat a search. The search costs more in luck than it gains in fit.
+- **Limits:** one round of 5 inner folds is noisy; repeating it might choose better. Our current settings were picked by hand early in the
+  project on the same patients, so they may be slightly favoured. This does not show that tuning never helps.
+
 ## 7. Models map
 
 **The big idea:** most algorithms cannot handle "we stopped watching this patient". Each family below solves that differently.
@@ -458,7 +477,7 @@ Done: data checks, features, 13 models, shift tests, 2 submissions (public 0.70)
 Every step ends with a result in these notes, whether it worked or not.
 
 - [x] A. **Is the gain real?** Only for the five-family blend, on random patients (6f)
-- [ ] B. **Tuning done honestly:** nested cross-validation, tuned against default settings. **Next step:** `scripts/run_tuning.py` is written and dry-run, but the full run (40 settings, 21 splits) has not been done
+- [x] B. **Tuning done honestly:** no gain. Tuned XGBoost is worse than our simple settings on both tests (6h)
 - [x] C. **Features that survive shift:** none of nine new groups is proven, none adopted (6g)
 - [ ] D. **Domain adaptation:** weight training patients by similarity to the target group
 - [ ] E. **Blending:** equal weights against learned weights (stacking)
