@@ -5,6 +5,23 @@ The one file to follow. Work top to bottom, tick boxes, and write answers in you
 **Now:** models steps 1-6 built, explainability done, best public score 0.70 · engineering in place · **Next:** mock interview, then better features
 **Deadlines (23:59 UTC):** join/merge 11 Mar 2027 · final submission 18 Mar 2027 · 3 submissions per day
 
+## The whole project in one picture
+
+```mermaid
+flowchart LR
+    A[Raw tables<br/>patients, visits, drugs] --> B{Any record<br/>after day 99?}
+    B -- yes --> X[Reject:<br/>data leakage]
+    B -- no --> C[38 features]
+    C --> D[Five model families]
+    D --> E[Average<br/>their rankings]
+    E --> F[Test 1:<br/>random patients]
+    E --> G[Test 2:<br/>unseen patient types]
+    F --> H{Better on both,<br/>beyond luck?}
+    G --> H
+    H -- yes --> I[Submit / serve]
+    H -- no --> J[Write down<br/>what we learned]
+```
+
 ## 1. The problem in five lines
 
 - **Input:** patient history plus the first 99 days of treatment.
@@ -25,6 +42,28 @@ The one file to follow. Work top to bottom, tick boxes, and write answers in you
 | Domain shift | Test patients differ from training patients | Registry vs trial |
 | Leakage | The model sees information it would not have in real life | Section 5 |
 | Ablation | Remove or add one thing and measure the change | Section 6 |
+
+**Time and leakage:** the model may only see what is left of the landmark.
+
+```mermaid
+flowchart LR
+    P[Before treatment<br/>history, diagnosis] --> Q[Day 0 to 99<br/>first visits, ECOG]
+    Q --> L{{Day 99<br/>landmark}}
+    L --> R[After day 99<br/>what we predict]
+    R -. never used as a feature .-> Q
+```
+
+**Censoring:** what do we really know about each patient?
+
+```mermaid
+flowchart TD
+    S[Patient is followed] --> T{Disease got worse<br/>while we watched?}
+    T -- yes --> U[Event: exact day known]
+    T -- no --> V[Censored: we only know<br/>it had not happened yet]
+    U --> W[C-index compares pairs:<br/>who progressed first?]
+    V --> W
+    W --> Y[A pair counts only if the earlier<br/>day is a real progression]
+```
 
 ## 3. Reading path (no code running needed)
 
@@ -173,6 +212,10 @@ because they hold for all 12 comparisons at once. Use those after picking a winn
 | Cox + XGBoost | +0.007 | -0.003 to +0.016 | +0.003 | -0.005 to +0.011 |
 | XGBoost | +0.003 | -0.015 to +0.021 | -0.007 | -0.022 to +0.008 |
 
+![Gain of each model over Cox](reports/figures/gains_over_cox.png)
+
+How to read it: a bar that touches the zero line means "could be luck".
+
 - **Only the blend beats Cox beyond luck, and only on random patients.** Under shift nothing is proven.
 - **No single model beats Cox reliably.** Blending is what helps, probably because averaging removes noise.
 - **Limits:** the models are not refitted, so luck in the training patients is not covered.
@@ -186,10 +229,29 @@ within two years) looked best: +0.0055 on CV and +0.0044 under shift. Is it real
    In a simulation with useless features, the winner still gained +0.0014 on "fresh" folds but lost 0.0025 on truly new patients.
 2. **Better:** nested selection (`scripts/nested_features.py`). Pick the best group using only the training part of each fold, then score on the rest.
 
+```mermaid
+flowchart TB
+    subgraph bad[Fooling yourself]
+        a1[All patients] --> a2[Try 9 groups,<br/>keep the best]
+        a2 --> a3[Score it on the<br/>same patients]
+        a3 --> a4[Looks good: +0.006]
+    end
+    subgraph good[Nested selection]
+        b1[All patients] --> b2[Training part]
+        b1 --> b3[Held-out part]
+        b2 --> b4[Try 9 groups,<br/>keep the best]
+        b4 --> b5[Score the choice]
+        b3 --> b5
+        b5 --> b6[Honest: -0.001]
+    end
+```
+
 | Honest estimate | Gain | 95% interval |
 |---|---:|---|
 | CV | -0.001 | -0.006 to +0.004 |
 | Shift | +0.003 | -0.001 to +0.008 |
+
+![Effect of each feature group](reports/figures/feature_groups.png)
 
 - **Decision: not adopted, not submitted.** Timing was picked in 12 of 16 splits, so it is a candidate worth remembering, not a proven gain.
 - **What clearly matters among the current features:** metastasis sites. Removing them costs about 0.02 on both tests.
@@ -276,6 +338,20 @@ Permutation, SHAP, LIME and gradients are measured on held-out patients. Cox coe
 | Tracking | `tracking.py` | Every `run_experiments.py` run goes into a local MLflow database |
 | Serving | `serving.py`, `api.py`, `Dockerfile` | Scores patients over HTTP with the five-family blend, without TabPFN |
 | Drift | `drift.py` | PSI per feature: do new patients look like the training patients? |
+
+```mermaid
+flowchart LR
+    subgraph train[Training]
+        t1[Real data] --> t2[Feature code] --> t3[Five models] --> t4[model.joblib]
+    end
+    subgraph serve[Serving in Docker]
+        s1[Patient as JSON] --> s2{Valid and<br/>before day 99?}
+        s2 -- no --> s3[HTTP 422]
+        s2 -- yes --> s4[Same feature code] --> s5[Risk 0 to 1]
+        s4 --> s6[Drift check]
+    end
+    t4 --> s5
+```
 
 ### Three design decisions to be able to defend
 1. **A patient's score must not depend on who else is in the request.** The Kaggle blend ranks patients against each other, so one patient alone would always get the same score. The API gives each model's percentile within the training population and averages them, and a test checks that scoring alone and in a group agree.

@@ -8,6 +8,9 @@ The user must be able to explain everything: prefer simple code, and explain in 
   random folds and the shift tests in `validation.py`. Gains under 0.005 are unproven.
 - **Best so far:** five-family blend + TabPFN, public 0.70 (`kaggle/tabpfn-blend`).
 
+- **The user is a visual learner and revises on GitHub.** Give every new result or concept in `NOTES.md` a picture: a small Mermaid
+  diagram for ideas and processes, a chart from `scripts/plot_results.py` for numbers. Look at each chart before committing.
+
 ## Rules
 - Never print patient rows or IDs, only aggregates. Whether AI assistants may see patient rows is an open question to the organisers.
 - `data/`, `resources/`, `artifacts/` stay out of git. The repo stays private: no private code sharing outside the team.
