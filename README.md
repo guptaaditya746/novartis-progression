@@ -12,7 +12,7 @@ Built for the Kaggle competition [Novartis - Breast Cancer Progression Predictio
 | Model | Random folds | Shifted groups | Kaggle public |
 |---|---:|---:|---:|
 | Cox (reference) | 0.631 | 0.610 | |
-| Cox + XGBoost | 0.638 | 0.613 | 0.69 |
+| Cox + XGBoost | 0.637 | 0.613 | 0.69 |
 | TabPFN v2 | 0.644 | 0.603 | |
 | Five-family blend | 0.643 | 0.616 | |
 | **Five-family blend + TabPFN** | **0.644** | **0.616** | **0.70** |
@@ -24,7 +24,7 @@ horizon classifiers (IPCW), discrete hazard, DeepSurv, DeepHit, and the pretrain
 
 ## What drives the predictions
 
-Five features carry most of the signal: 0.630 with five, 0.638 with all 38. Details in section 8 of the notes.
+Five features carry most of the signal: 0.630 with five, 0.637 with all 38. Details in section 8 of the notes.
 
 ![Top features only](reports/figures/top_k_features.png)
 
@@ -35,8 +35,8 @@ uv venv && uv pip install -e ".[dev,serve,experiments]"
 kaggle competitions download -c novartis-breastcancer -p data/raw && unzip data/raw/*.zip -d data/raw
 .venv/bin/pytest -q
 .venv/bin/python scripts/run_experiments.py models      # about 2.5 minutes on 12 threads
-.venv/bin/python scripts/run_experiments.py pretrained  # slow on CPU; needs the weights below
-.venv/bin/python scripts/run_explain.py && .venv/bin/python scripts/plot_explain.py  # needs .[explain,neural]
+.venv/bin/python scripts/run_experiments.py pretrained  # slow on CPU; needs .[pretrained] and the weights below
+.venv/bin/python scripts/run_explain.py && .venv/bin/python scripts/plot_explain.py  # needs .[explain,experiments]
 .venv/bin/python scripts/build_kaggle_notebook.py five-family-blend  # then: kaggle kernels push -p kaggle/five-family-blend
 ```
 
@@ -56,7 +56,7 @@ docker run -p 8000:8000 -v "$PWD/artifacts:/models:ro" novartis-api
 curl localhost:8000/predict -H 'content-type: application/json' -d @examples/patient.json
 ```
 
-`/predict` returns risk as a percentile of the training patients, `/drift` compares 100 or more patients with the training data,
+`/predict` returns a relative risk from 0 to 1 (the average of five models' percentiles among the training patients; not a probability), `/drift` compares 100 or more patients with the training data,
 and `/docs` shows the full API. Research demo only, not a medical device.
 
 Browse the experiments with `.venv/bin/mlflow ui --backend-store-uri sqlite:///mlflow.db`

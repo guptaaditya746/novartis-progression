@@ -21,7 +21,7 @@ The one file to follow. Work top to bottom, tick boxes, and write answers in you
 | C-index | Of all pairs we can order, the share ordered correctly. 0.5 is random, 1.0 is perfect | `metric.py` |
 | Cox model | Learns how each feature multiplies risk, without modelling the time itself | `RidgeCox` in `models.py` |
 | Risk set | Everyone still being watched at a given moment | `cox_loss` |
-| Landmark analysis | Fix a day (99), use only what was known by then, predict what comes after | `validate` in `data.py` |
+| Landmark analysis | Fix a day (99). Take only patients still progression-free then, use only what was known by then, predict what comes after | `validate` in `data.py` |
 | Domain shift | Test patients differ from training patients | Registry vs trial |
 | Leakage | The model sees information it would not have in real life | Section 5 |
 | Ablation | Remove or add one thing and measure the change | Section 6 |
@@ -62,12 +62,12 @@ As of 27 Dec 2026. These are participants' claims, not things we have checked.
 | 53% of patients progressed; median time to progression is about 1,108 days | Use survival models, not plain regression |
 | `THERAPY5` and other trial-only columns are all zero in training (61 constant columns) | A model cannot learn from them; dropped |
 | `HISTGRAD` = 99 means "unknown", not a high grade | Turned into missing |
-| No row in a prior-treatment table means no confirmed treatment | Counted as 0 |
+| No row in a prior-treatment table means no confirmed treatment | Counts become 0. "Time since last prior drug" stays missing, and Cox then fills in the median |
 | Only one visit is not the same as "no change" | Change stays missing |
 | 78% have a quality-of-life score, but over 60% lack a usable change | One likely reason those features add noise |
-| No records after day 99 in the tables | Checked on every load, so leakage would stop the run |
+| No records after day 99 in the dated tables | Checked on every load: training stops, late test rows are dropped with a message. Undated totals such as `SAECOUNT` cannot be checked, so we rely on the organisers there |
 
-**How we prevent leakage:** features use only the patient's own rows. Everything learned (medians, clipping, scaling, weights) is fitted inside each training fold, and a test checks it.
+**How we prevent leakage:** features use only the patient's own rows. Everything learned (medians, clipping, scaling, weights) is fitted inside each training fold. A test checks for Cox that a prediction does not change with the other patients in the batch; the other models rely on the same fold loop.
 
 ## 6. Experiment log
 
@@ -75,7 +75,7 @@ Two tests for every model, on identical splits. All use registry patients only, 
 - **CV:** 15 random folds. "How well does it rank new patients of the same kind?"
 - **Shift:** 6 tests that train on one kind of patient and score another (age 70+ / under 70, de novo / recurrent, ECOG 0 / 1+). "Does it survive a change of population?"
 
-Rebuild with `python scripts/run_experiments.py {baseline,models,pretrained}`. Per-fold scores are in `reports/`.
+Rebuild with `python scripts/run_experiments.py {baseline,models,pretrained,candidates}`. Per-fold scores are in `reports/`.
 
 ### 6a. Which features? (reference: Cox on history + ECOG)
 
@@ -90,10 +90,10 @@ Rebuild with `python scripts/run_experiments.py {baseline,models,pretrained}`. P
 | xgb, all | 0.6178 | -0.0127 | 3/15 | 0.5819 | -0.0280 | 0/6 |
 | cox, ecog | 0.5364 | -0.0942 | 0/15 | 0.5203 | -0.0896 | 0/6 |
 
-- History carries most of the signal. ECOG alone is weak but adds a little.
+- History carries most of the signal. ECOG alone is weak. Adding it raises the score slightly, but the interval for that gain includes zero.
 - Adding all visit data (65 features) hurts everywhere, and hurts trees most under shift.
 
-### 6b. Which model? (all on history + ECOG, default-style settings, nothing tuned)
+### 6b. Which model? (all on history + ECOG, fixed hand-picked settings, nothing tuned)
 
 | Model | CV | vs Cox | Folds won | Shift | vs Cox | Tests won |
 |---|---:|---:|---:|---:|---:|---:|
@@ -113,9 +113,9 @@ Rebuild with `python scripts/run_experiments.py {baseline,models,pretrained}`. P
 
 `family_blend` = Cox + XGBoost Cox + forest + AFT + pairwise, equal weights, fixed before seeing any score.
 
-- **The equal-weight blend is best on both tests among these models** (TabPFN in 6c beats it on CV only). Different models make different mistakes, and averaging cancels some.
-- **Good on CV does not mean good under shift.** XGBoost, AFT and the forest beat Cox on random folds but lose to it on the shift tests.
-- **Why:** trained on de novo patients and tested on recurrent ones, linear models keep 0.60-0.61 (Cox, pairwise, DeepSurv) while trees drop to 0.56-0.57. A likely reason: trees cannot extrapolate to feature values they never saw.
+- **The equal-weight blend has the highest score on both tests among these models** (TabPFN in 6c beats it on CV only). Its lead is about the size of the noise, so say "at least as good", not "better".
+- **Good on CV does not mean good under shift.** XGBoost, AFT and the forest beat Cox on random folds but have a lower average on the shift tests. **One of the six tests causes this:** trained on de novo, tested on recurrent patients, they lose about 0.05. Without that test their average is slightly above Cox. In the opposite direction, tested on de novo, they beat Cox.
+- **Why does that one test fail?** We do not know yet. Cox, pairwise and DeepSurv keep 0.61, while the tree models drop to 0.56-0.57. "Trees cannot extrapolate" is a tempting answer, but it does not hold here: Cox and DeepSurv clip every feature to the training range, so they do not extrapolate either. A good interview answer names the guess and how to test it.
 - **Neural nets do not help here.** DeepSurv matches Cox at best; DeepHit is worse. Expected with 1,146 patients.
 
 ### 6c. Pretrained models
@@ -127,17 +127,17 @@ Rebuild with `python scripts/run_experiments.py {baseline,models,pretrained}`. P
 | tabpfn_martingale | 0.6435 | +0.0129 | 13/15 | 0.6028 | -0.0071 | 3/6 |
 | family_blend+survivalpfn | 0.6406 | +0.0100 | 13/15 | 0.6148 | +0.0049 | 5/6 |
 
-- **TabPFN v2 has the best CV of any single model (0.6435, 13/15 folds) but falls below Cox under shift.** The same trap as the trees, only stronger.
-- **SurvivalPFN is weaker than Cox on both tests,** even though it was designed for censored data. We used it as is, without tuning.
+- **TabPFN v2 has the best CV of any single model (0.6435, 13/15 folds) but a lower shift average than Cox.** Same pattern as the trees: it comes from the "test on recurrent" case (0.561 against 0.611).
+- **SurvivalPFN has lower averages than Cox on both tests,** even though it was designed for censored data. Under shift it wins 3 of 6 tests, so that part is not clear. We used it as is, without tuning.
 - **Adding SurvivalPFN to the blend changes nothing:** CV -0.0005, shift +0.0002.
 - **Cost:** this run took 11 minutes on CPU, against 2.5 minutes for all 13 models in 6b.
 - **TabPFN inside a blend:** see 6d.
 
-**Be careful:** scores vary by about 0.03 between folds, folds overlap, and there are only 6 shift tests. Treat gaps under 0.005 as unproven. The shift groups are a rough stand-in, not the real trial.
+**Be careful:** scores vary by about 0.03 between folds, folds overlap, and there are only 6 shift tests. Even our best gains over Cox are not clearly beyond noise. We also chose features, models and the submission on these same folds, so **the winning scores are a little optimistic** (selection bias). The shift groups are a rough stand-in, not the real trial.
 
 ### 6d. Choosing the second submission
 
-Rule, written down before the scores: beat Cox + XGBoost on both tests, then take the higher average of CV and shift.
+Rule, decided before the scores came in (git cannot show this, because both were committed together): beat Cox + XGBoost on both tests, then take the higher average of CV and shift.
 `kaggle_blend` is `family_blend` with martingale trees instead of the forest, because Kaggle does not ship the forest's library.
 
 | Model | CV | Folds won vs Cox | Shift | Tests won | Average |
@@ -159,7 +159,7 @@ Rule, written down before the scores: beat Cox + XGBoost on both tests, then tak
 
 Both local tests and the public score moved the same way, which is reassuring but not proof: scores are rounded to two decimals
 and the public board uses only about 320 patients. Forum users report 0.68-0.70 for a similar CV.
-How it works: `scripts/build_kaggle_notebook.py` bundles the package into one offline notebook, so local and Kaggle code never drift apart.
+How it works: `scripts/build_kaggle_notebook.py` bundles the package into one offline notebook. Each notebook is a snapshot of the code at that time, so rebuild it before a new submission.
 
 ## 7. Models map
 
@@ -208,7 +208,7 @@ Reported by the mapping agents from reading the code. Confirm each one yourself.
 ## 8. Explainability
 
 Code: `explain.py`. Rebuild with `python scripts/run_explain.py`, then `python scripts/plot_explain.py`.
-Everything is measured on held-out patients, averaged over 5 folds, and only summaries are saved.
+Permutation, SHAP, LIME and gradients are measured on held-out patients. Cox coefficients and EBM importances come from the fitted model itself. All are averaged over 5 folds (the top-5 test uses 15), and only summaries are saved.
 
 | Tool | Question it answers | Weak spot |
 |---|---|---|
@@ -223,8 +223,8 @@ Everything is measured on held-out patients, averaged over 5 folds, and only sum
 ![Top features only](reports/figures/top_k_features.png)
 
 **What we found**
-- **Few features matter.** With 5 features picked by SHAP, the Cox + XGBoost blend scores 0.630, against 0.638 with all 38. Five random features give 0.566. The picking happens inside each training fold, so this is a fair test.
-- **Most methods agree on the main features:** masked site code `METALOC4`, time since the last prior drug, age group, last ECOG and time since diagnosis.
+- **Few features matter.** With 5 features picked by SHAP, the Cox + XGBoost blend scores 0.630, against 0.637 with all 38. Five random features give 0.566. The five are picked again inside each training fold, so this is a fair test.
+- **Most methods agree on the main features:** masked site code `METALOC4`, time since the last prior drug, age group, last ECOG and time since diagnosis. There are exceptions: Cox ranks time since diagnosis only 14th.
 - **LIME disagrees on the top feature.** It gives `METALOC4` 3% while SHAP gives 15%, on the *same* XGBoost model. A likely reason: LIME invents in-between values for a yes/no column.
 - **SHAP is the most stable:** its ranking barely changes between folds (0.87 correlation). Permutation is the least stable (0.45-0.49), because scrambling one feature changes the score by little more than noise.
 
@@ -237,15 +237,15 @@ Everything is measured on held-out patients, averaged over 5 folds, and only sum
 
 | Part | Where | What it does |
 |---|---|---|
-| CI | `.github/workflows/ci.yml` | On every push: lint, tests, build the Docker image, start it, score one patient |
-| Made-up patients | `synthetic.py` | Same columns as the real data, no real record. CI never sees competition data |
-| Tracking | `tracking.py` | Every experiment run goes into a local MLflow database |
+| CI | `.github/workflows/ci.yml` | On every push to main and every pull request: lint, tests, build the Docker image, start it, score one patient |
+| Made-up patients | `synthetic.py` | Made-up values in the main real columns (a subset), no real record. CI never sees competition data |
+| Tracking | `tracking.py` | Every `run_experiments.py` run goes into a local MLflow database |
 | Serving | `serving.py`, `api.py`, `Dockerfile` | Scores patients over HTTP with the five-family blend, without TabPFN |
 | Drift | `drift.py` | PSI per feature: do new patients look like the training patients? |
 
 ### Three design decisions to be able to defend
-1. **A patient's score must not depend on who else is in the request.** The Kaggle blend ranks patients against each other, so one patient alone would always get the same score. The API gives a percentile within the training population instead, and a test checks that scoring alone and in a group agree.
-2. **One feature function for training and serving.** The API rebuilds the training tables and calls the same `build_features`. This prevents training-serving skew, one of the most common production bugs.
+1. **A patient's score must not depend on who else is in the request.** The Kaggle blend ranks patients against each other, so one patient alone would always get the same score. The API gives each model's percentile within the training population and averages them, and a test checks that scoring alone and in a group agree.
+2. **One feature function for training and serving.** The API rebuilds the training tables and calls the same `build_features`. This greatly reduces training-serving skew, one of the most common production bugs. The mapping from the request to tables is still separate code, so it has its own tests.
 3. **Reject the future.** Any record after day 99 gets HTTP 422, and so does a misspelt field. Silent errors are worse than loud ones.
 
 ### Does the drift alarm work? (`python scripts/check_drift.py`)
@@ -260,6 +260,8 @@ Everything is measured on held-out patients, averaged over 5 folds, and only sum
 
 - It catches every group change and never raised a false alarm on random patients.
 - Part of this is easy by design: the age groups differ in age. The de novo split is the real demonstration, because many other features move with it.
+- A PSI of 10.5 is the maximum for a yes/no feature that flips completely, here the one that defines the group. The 11 alerts say more than that number.
+- The false-alarm test used 400 patients. The API accepts 100, where PSI is noisier; that is not tested.
 - **Limit:** drift says the patients changed, not that the predictions got worse. That needs outcomes, which arrive months later.
 
 ### Speed
@@ -298,7 +300,7 @@ Answer out loud in under 90 seconds, then write your version.
 11. Five different models score almost the same. What does that tell you?
    > *your answer*
 
-12. Your boosted trees win on CV but lose under shift. Which model do you ship?
+12. Your boosted trees win on CV but have a lower average under shift, and one of six shift tests causes it. Which model do you ship, and what do you check first?
    > *your answer*
 13. What is IPCW, and what goes wrong if you just drop censored patients?
    > *your answer*
