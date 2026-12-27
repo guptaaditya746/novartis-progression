@@ -113,7 +113,7 @@ Rebuild with `python scripts/run_experiments.py {baseline,models,pretrained,cand
 
 `family_blend` = Cox + XGBoost Cox + forest + AFT + pairwise, equal weights, fixed before seeing any score.
 
-- **The equal-weight blend has the highest score on both tests among these models** (TabPFN in 6c beats it on CV only). Its lead is about the size of the noise, so say "at least as good", not "better".
+- **The equal-weight blend has the highest score on both tests among these models** (TabPFN in 6c beats it on CV only). Its lead over the other strong models is about the size of the noise. For its lead over Cox, see 6f.
 - **Good on CV does not mean good under shift.** XGBoost, AFT and the forest beat Cox on random folds but have a lower average on the shift tests. **One of the six tests causes this:** trained on de novo, tested on recurrent patients, they lose about 0.05. Without that test their average is slightly above Cox. In the opposite direction, tested on de novo, they beat Cox.
 - **Why does that one test fail?** We do not know yet. Cox, pairwise and DeepSurv keep 0.61, while the tree models drop to 0.56-0.57. "Trees cannot extrapolate" is a tempting answer, but it does not hold here: Cox and DeepSurv clip every feature to the training range, so they do not extrapolate either. A good interview answer names the guess and how to test it.
 - **Neural nets do not help here.** DeepSurv matches Cox at best; DeepHit is worse. Expected with 1,146 patients.
@@ -133,7 +133,7 @@ Rebuild with `python scripts/run_experiments.py {baseline,models,pretrained,cand
 - **Cost:** this run took 11 minutes on CPU, against 2.5 minutes for all 13 models in 6b.
 - **TabPFN inside a blend:** see 6d.
 
-**Be careful:** scores vary by about 0.03 between folds, folds overlap, and there are only 6 shift tests. Even our best gains over Cox are not clearly beyond noise. We also chose features, models and the submission on these same folds, so **the winning scores are a little optimistic** (selection bias). The shift groups are a rough stand-in, not the real trial.
+**Be careful:** scores vary by about 0.03 between folds, folds overlap, and there are only 6 shift tests. Section 6f shows which gains are beyond luck. We also chose features, models and the submission on these same folds, so **the winning scores are a little optimistic** (selection bias). The shift groups are a rough stand-in, not the real trial.
 
 ### 6d. Choosing the second submission
 
@@ -160,6 +160,40 @@ Rule, decided before the scores came in (git cannot show this, because both were
 Both local tests and the public score moved the same way, which is reassuring but not proof: scores are rounded to two decimals
 and the public board uses only about 320 patients. Forum users report 0.68-0.70 for a similar CV.
 How it works: `scripts/build_kaggle_notebook.py` bundles the package into one offline notebook. Each notebook is a snapshot of the code at that time, so rebuild it before a new submission.
+
+### 6f. Which gains are real? (`python scripts/run_significance.py`)
+
+We resample the patients 1,000 times and compare each model with Cox on the same draws. "All" intervals are wider,
+because they hold for all 12 comparisons at once. Use those after picking a winner.
+
+| Model | CV gain over Cox | 95% interval, all | Shift gain | 95% interval, all |
+|---|---:|---|---:|---|
+| **Five-family blend (Kaggle version)** | **+0.012** | **+0.002 to +0.023** | +0.006 | -0.003 to +0.016 |
+| Horizon classifiers | +0.007 | -0.014 to +0.028 | +0.000 | -0.017 to +0.018 |
+| Cox + XGBoost | +0.007 | -0.003 to +0.016 | +0.003 | -0.005 to +0.011 |
+| XGBoost | +0.003 | -0.015 to +0.021 | -0.007 | -0.022 to +0.008 |
+
+- **Only the blend beats Cox beyond luck, and only on random patients.** Under shift nothing is proven.
+- **No single model beats Cox reliably.** Blending is what helps, probably because averaging removes noise.
+- **Limits:** the models are not refitted, so luck in the training patients is not covered.
+
+### 6g. New features: a lesson in fooling yourself
+
+We tried nine new feature groups (`scripts/run_features.py`). "Timing" (time since first drug, time since surgery, early-stage diagnosis
+within two years) looked best: +0.0055 on CV and +0.0044 under shift. Is it real?
+
+1. **First idea, wrong:** test it again on new random folds. Those contain the same patients, so the lucky winner stays lucky.
+   In a simulation with useless features, the winner still gained +0.0014 on "fresh" folds but lost 0.0025 on truly new patients.
+2. **Better:** nested selection (`scripts/nested_features.py`). Pick the best group using only the training part of each fold, then score on the rest.
+
+| Honest estimate | Gain | 95% interval |
+|---|---:|---|
+| CV | -0.001 | -0.006 to +0.004 |
+| Shift | +0.003 | -0.001 to +0.008 |
+
+- **Decision: not adopted, not submitted.** Timing was picked in 12 of 16 splits, so it is a candidate worth remembering, not a proven gain.
+- **What clearly matters among the current features:** metastasis sites. Removing them costs about 0.02 on both tests.
+- Vital signs, weight, ECG and quality of life showed no gain.
 
 ## 7. Models map
 
@@ -269,7 +303,7 @@ One patient takes about 150 ms and 1,000 take about 230 ms (local Docker, laptop
 The first version took 277 ms: the tree model started worker threads just to score a single row.
 
 ### Known gaps
-- Percentiles use training patients' own predictions, which are slightly over-confident. Out-of-fold predictions would be cleaner.
+- The API averages percentiles, while our tests rank patients within a batch. On random patients the order is almost the same, but on the shifted groups the C-index differed by up to 0.006.
 - No login, rate limit or request logging, so do not put this on the internet as it is.
 - The image is about 800 MB, partly because XGBoost brings an NVIDIA library we do not use.
 
@@ -326,6 +360,10 @@ Answer out loud in under 90 seconds, then write your version.
    > *your answer*
 24. A single prediction is slow. How do you find out why?
    > *your answer*
+25. You tried nine feature groups and one looks good. How do you check it honestly?
+   > *your answer*
+26. Why are new random folds not new evidence?
+   > *your answer*
 
 **Code to explain line by line:** `cindex` in `metric.py`, then `cox_loss`, `martingale_residuals` and `pairwise_loss` in `models.py`.
 
@@ -343,14 +381,13 @@ Done: data checks, features, 13 models, shift tests, 2 submissions (public 0.70)
 
 Every step ends with a result in these notes, whether it worked or not.
 
-- [ ] A. **Is the gain real?** Paired bootstrap confidence intervals for the main comparisons (tools ready in `evaluation.py`, not yet run on the models)
+- [x] A. **Is the gain real?** Only for the five-family blend, on random patients (6f)
 - [ ] B. **Tuning done honestly:** nested cross-validation, tuned against default settings
-- [ ] C. **Features that survive shift:** first test done (`reports/feature_groups.csv`). Of nine new groups only "timing" looked helpful:
-  +0.0057 on CV and +0.0045 under shift, both borderline. **Not confirmed yet:** run `scripts/confirm_features.py` (fresh folds, stronger blend) before using it.
+- [x] C. **Features that survive shift:** none of nine new groups is proven, none adopted (6g)
 - [ ] D. **Domain adaptation:** weight training patients by similarity to the target group
 - [ ] E. **Blending:** equal weights against learned weights (stacking)
 - [ ] F. **Beyond the C-index:** survival curves, calibration, time-dependent AUC and Brier score
-- [ ] G. **API:** replace the over-confident percentiles with out-of-fold ones
+- [x] G. **API:** percentiles now come from out-of-fold predictions
 - [ ] H. **Interview kit:** model answers to every question, a 60-second pitch, CV bullet points
 
 Kaggle submissions: only when a change beats the current best on both local tests by more than noise, never to tune on the leaderboard.

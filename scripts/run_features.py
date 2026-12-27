@@ -52,7 +52,7 @@ def main():
     out = {}
     for test, rows in (("cv", ~is_shift), ("shift", is_shift)):
         table = compare(bootstrap_scores(wide[rows], time, event, draws=1000), "current features")
-        out |= {f"{test}_{c}": table[c] for c in ("score", "gain", "low", "high")}
+        out |= {f"{test}_{c}": table[c] for c in ("score", "gain", "low", "high", "all_low", "all_high")}
     result = pd.DataFrame(out)
     result.round(5).to_csv(ROOT / "reports/feature_groups.csv")
     print(result.round(4).to_string())

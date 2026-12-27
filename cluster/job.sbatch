@@ -2,7 +2,7 @@
 # One run = one job. Follows the Slurm execution policy: node-local files, bounded time, full cleanup.
 #
 #   sbatch --job-name=nv-smoke cluster/job.sbatch -m pytest -q -W ignore
-#   sbatch --job-name=nv-confirm-features cluster/job.sbatch scripts/confirm_features.py
+#   sbatch --job-name=nv-features cluster/job.sbatch scripts/run_features.py
 #   sbatch --job-name=nv-pretrained --gres=gpu:2g.10gb:1 cluster/job.sbatch scripts/cache_predictions.py pretrained
 #
 # Only TabPFN and SurvivalPFN use a GPU. Everything else must run without --gres.

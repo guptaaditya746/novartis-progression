@@ -55,3 +55,18 @@ def test_scores_match_scikit_survival(data):
     assert brier(time, event, survival, 365, censoring) == pytest.approx(expected[0], abs=0.003)
     expected_auc, _ = metrics.cumulative_dynamic_auc(y, y, x, [365])
     assert auc_at(time, event, x, 365, censoring) == pytest.approx(expected_auc[0], abs=0.003)
+
+
+def test_same_day_progression_leaves_before_censoring():
+    # Day 1: one patient progresses, one is lost. The first cannot be lost any more, so the risk is 1 in 3, not 1 in 4.
+    curve = censoring_survival([1, 1, 2, 3], [1, 0, 1, 1])
+    assert curve(2) == pytest.approx(2 / 3)
+
+
+def test_intervals_for_many_comparisons_are_wider(data):
+    x, time, event = data
+    rng = np.random.default_rng(0)
+    index = pd.MultiIndex.from_product([["a"], range(400)])
+    table = pd.DataFrame({f"m{i}": x + rng.normal(size=400) for i in range(8)}, index=index)
+    result = compare(bootstrap_scores(table, time, event, draws=300), "m0").drop(index="m0")
+    assert (result["all_high"] - result["all_low"] > result["high"] - result["low"]).all()

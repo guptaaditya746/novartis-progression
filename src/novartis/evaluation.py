@@ -2,7 +2,7 @@
 import numpy as np
 import pandas as pd
 
-from .models import censoring_survival
+from .models import kaplan_meier
 
 
 def pair_tables(time, event, risk):
@@ -37,10 +37,18 @@ def bootstrap_scores(predictions, time, event, draws=2000, seed=0):
 
 
 def compare(scores, reference):
-    """Gain over the reference with a 95% interval, from bootstrap_scores output."""
+    """Gain over the reference with 95% intervals, from bootstrap_scores output.
+
+    low/high suit one comparison planned in advance. all_low/all_high hold for every row at once
+    (max-statistic), so use those after looking for the best of many. Neither covers luck in
+    training patients or model seeds, and neither says how trial patients would differ.
+    """
     gain = scores.sub(scores[reference], axis=0)
     low, high = gain.iloc[1:].quantile(0.025), gain.iloc[1:].quantile(0.975)
+    spread = gain.iloc[1:].std()
+    worst = ((gain.iloc[1:] - gain.iloc[0]).abs() / spread.where(spread > 0)).max(axis=1).quantile(0.95)
     return pd.DataFrame({"score": scores.iloc[0], "gain": gain.iloc[0], "low": low, "high": high,
+                         "all_low": gain.iloc[0] - worst * spread, "all_high": gain.iloc[0] + worst * spread,
                          "p_better": (gain.iloc[1:] > 0).mean()})
 
 
@@ -85,5 +93,4 @@ def auc_at(time, event, risk, horizon, censoring):
 
 def kaplan_meier_at(time, event, horizon):
     """Observed share still progression-free at the horizon, allowing for censoring."""
-    # censoring_survival estimates "time to being lost"; swapping the labels gives time to progression.
-    return float(censoring_survival(time, 1 - np.asarray(event, int))(np.nextafter(horizon, np.inf)))
+    return float(kaplan_meier(time, event)(np.nextafter(horizon, np.inf)))

@@ -99,3 +99,16 @@ def test_tracking_logs_one_run_per_model(tmp_path):
     client = MlflowClient(uri)
     runs = client.search_runs([client.get_experiment_by_name("novartis-progression").experiment_id])
     assert {r.data.params["model"]: r.data.metrics["cv"] for r in runs} == {"cox": 0.6, "xgb": 0.7}
+
+
+def test_service_refuses_late_records_and_candidate_features_run():
+    from novartis.features import candidate_features
+    from novartis.synthetic import make_split
+
+    patients, tables = make_split(120, seed=5)
+    table, groups = candidate_features(patients, tables)
+    assert len(table) == 120 and set(sum(groups.values(), [])) == set(table.columns)
+    service = RiskService("test").fit(patients, tables)
+    tables["ECOG"].iloc[0, tables["ECOG"].columns.get_loc("ECOGDAY")] = 400
+    with pytest.raises(ValueError, match="leakage"):
+        service.predict(patients, tables)

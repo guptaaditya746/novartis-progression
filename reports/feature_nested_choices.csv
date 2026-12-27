@@ -1,0 +1,17 @@
+,chosen
+fold 00,timing
+fold 01,timing
+fold 02,timing
+fold 03,weight
+fold 04,timing
+fold 05,ECOG detail
+fold 06,timing
+fold 07,ECOG detail
+fold 08,timing
+fold 09,timing
+test on age 70+,timing
+test on age under 70,timing
+test on de novo,prior drug detail
+test on recurrent,timing
+test on ECOG 0,timing
+test on ECOG 1+,timing

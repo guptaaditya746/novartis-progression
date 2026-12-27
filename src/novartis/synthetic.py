@@ -40,7 +40,8 @@ def make_split(n=300, seed=0):
     some = rng.choice(ids, n)  # some patients have several prior treatments, some none
     end = -rng.integers(1, 1000, n)
     tables["PriorMED"] = pd.DataFrame({ID: some, "PTMEDNAM": rng.integers(1, 7, n), "PTMEDSTARTDAY": end - 200,
-                                       "PTMEDENDDAY": end, "PTMEDSET": rng.integers(1, 4, n), "PTMEDREAS": rng.integers(1, 3, n)})
+                                       "PTMEDENDDAY": end, "PTMEDSET": rng.integers(1, 4, n), "PTMEDREAS": rng.integers(1, 3, n),
+                                       "PTMEDBRESP": rng.integers(1, 6, n)})
     tables["PriorRAD"] = pd.DataFrame({ID: some, "RADIOSTARTDAY": end - 30, "RADIOENDDAY": end})
     tables["PriorSUR"] = pd.DataFrame({ID: some, "SURGERYDAY": end})
 

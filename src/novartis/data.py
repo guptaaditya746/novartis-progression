@@ -39,7 +39,8 @@ def drop_invalid_rows(name, table, patients):
     return table[keep]
 
 
-def validate(patients, tables):
+def validate(patients, tables, partial=False):
+    """Raise on broken keys or records after day 99. partial=True allows tables without every day column (the API)."""
     if patients[ID].duplicated().any():
         raise ValueError("patient table must have one row per patient")
     for name, table in tables.items():
@@ -47,6 +48,8 @@ def validate(patients, tables):
         if orphans.any():
             raise ValueError(f"{name}: {orphans.sum()} rows have no matching patient")
         for column in DAY_COLUMNS[name]:
+            if partial and column not in table:
+                continue
             late = table[column] > LANDMARK
             if late.any():
                 raise ValueError(f"{name}.{column}: {late.sum()} rows after day {LANDMARK} (leakage)")

@@ -115,12 +115,15 @@ def candidate_features(patients, tables):
         "n_prior_progressed": (med["PTMEDREAS"] == 1).groupby(by_patient).sum(),
         "worst_prior_response": med.groupby(ID)["PTMEDBRESP"].max(),
         "n_adjuvant": (med["PTMEDSET"] == 1).groupby(by_patient).sum(),
-    })
+    }).reindex(p.index)
+    counts = ["n_prior_progressed", "n_adjuvant"]
+    groups["prior drug detail"][counts] = groups["prior drug detail"][counts].fillna(0)
     first_start = med.groupby(ID)["PTMEDSTARTDAY"].min()
     groups["timing"] = pd.DataFrame({
         "log_days_since_first_drug": np.log1p((-first_start).clip(lower=0)),
         "log_days_since_surgery": np.log1p((-tables["PriorSUR"].groupby(ID)["SURGERYDAY"].max()).clip(lower=0)),
-        "recurred_within_2y": ((p["STAGEINITDAY"] > -730) & (p["STAGEINIT"] < 8)).astype(float),
+        "early_stage_dx_within_2y": ((p["STAGEINITDAY"] > -730) & (p["STAGEINIT"] < 8)).astype(float)
+        .where(p["STAGEINIT"].notna() & p["STAGEINITDAY"].notna()),
     })
 
     # How many different masked codes appear. Every code is treated alike; none is singled out or interpreted.

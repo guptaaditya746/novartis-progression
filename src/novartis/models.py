@@ -214,13 +214,24 @@ class PairwiseRidge(RidgeCox):
         return minimize(pairwise_loss, np.zeros(Z.shape[1]), args=(Z, first, second, self.l2), jac=True, method="L-BFGS-B")
 
 
-def censoring_survival(time, event):
-    """Kaplan-Meier curve of being lost to follow-up. Returns G(t-) as a function."""
-    time, lost = np.asarray(time, float), 1.0 - np.asarray(event, float)
+def kaplan_meier(time, happened, leaves_first=None):
+    """Chance that something has not happened before t, S(t-), as a function.
+
+    leaves_first marks patients who, on a tied day, are gone before the thing could happen to them.
+    """
+    time, happened = np.asarray(time, float), np.asarray(happened, float)
     unique, inverse = np.unique(time, return_inverse=True)
-    at_risk = len(time) - np.searchsorted(np.sort(time), unique, side="left")
-    curve = np.concatenate([[1.0], np.cumprod(1 - np.bincount(inverse, weights=lost) / at_risk)])
+    at_risk = (len(time) - np.searchsorted(np.sort(time), unique, side="left")).astype(float)
+    if leaves_first is not None:
+        at_risk -= np.bincount(inverse, weights=np.asarray(leaves_first, float))
+    curve = np.concatenate([[1.0], np.cumprod(1 - np.bincount(inverse, weights=happened) / np.maximum(at_risk, 1))])
     return lambda t: curve[np.searchsorted(unique, t, side="left")]
+
+
+def censoring_survival(time, event):
+    """Chance of not yet being lost to follow-up. On a tied day, progression counts as coming first."""
+    event = np.asarray(event, int)
+    return kaplan_meier(time, 1 - event, leaves_first=event)
 
 
 def horizon_weights(time, event, horizon, floor=0.1):
