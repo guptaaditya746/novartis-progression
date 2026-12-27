@@ -2,7 +2,7 @@
 
 The one file to follow. Work top to bottom, tick boxes, and write answers in your own words.
 
-**Now:** models steps 1-6 built, first submission scored 0.69 · **Next:** explain and improve the blend
+**Now:** models steps 1-6 built, explainability done, best public score 0.70 · **Next:** engineering (tracking, API, Docker, CI)
 **Deadlines (23:59 UTC):** join/merge 11 Mar 2027 · final submission 18 Mar 2027 · 3 submissions per day
 
 ## 1. The problem in five lines
@@ -154,9 +154,11 @@ Rule, written down before the scores: beat Cox + XGBoost on both tests, then tak
 
 | Date | Model | CV | Shift | Public score |
 |---|---|---:|---:|---:|
-| 27 Dec 2026 | Cox + XGBoost, history + ECOG ([private notebook](https://www.kaggle.com/code/adi4r86/novartis-cox-xgb-blend)) | 0.6375 | 0.6130 | **0.69** |
+| 27 Dec 2026 | Cox + XGBoost, history + ECOG ([private notebook](https://www.kaggle.com/code/adi4r86/novartis-cox-xgb-blend)) | 0.6375 | 0.6130 | 0.69 |
+| 27 Dec 2026 | Five-family blend + TabPFN v2 ([private notebook](https://www.kaggle.com/code/adi4r86/novartis-tabpfn-blend)) | 0.6440 | 0.6157 | **0.70** |
 
-Forum users report 0.68-0.70 for a similar CV, so this is a normal first score.
+Both local tests and the public score moved the same way, which is reassuring but not proof: scores are rounded to two decimals
+and the public board uses only about 320 patients. Forum users report 0.68-0.70 for a similar CV.
 How it works: `scripts/build_kaggle_notebook.py` bundles the package into one offline notebook, so local and Kaggle code never drift apart.
 
 ## 7. Models map
@@ -289,6 +291,7 @@ Answer out loud in under 90 seconds, then write your version.
 - [x] First submission: offline Kaggle notebook, ranked inside each study (public 0.69)
 - [x] Stage 2: validation that imitates the shift (hold out whole patient groups)
 - [x] Stage 3: models, following the map in section 7
-- [ ] Improve: submit the family blend, tune, add features that survive shift
+- [x] Second submission: five-family blend + TabPFN (public 0.70)
+- [ ] Improve: tune, add features that survive shift
 - [x] Stage 4: explainability, comparing six approaches (section 8)
 - [ ] Stage 5: engineering (MLflow, FastAPI, Docker, CI, drift checks)
