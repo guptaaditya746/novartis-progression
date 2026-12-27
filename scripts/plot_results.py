@@ -162,6 +162,65 @@ def recurrent_puzzle():
     fig.savefig(REPORTS / "figures/recurrent_puzzle.png")
 
 
+def blend_drivers():
+    """Which feature groups earn the submitted model's score?"""
+    table = pd.read_csv(REPORTS / "blend_shapley.csv", index_col=0)[::-1] * 100
+    fig, ax = plt.subplots(figsize=(8.5, 4.6))
+    rows = range(len(table))
+    ax.barh(rows, table["share"], color=BLUE, height=0.6, label="fair share of the score")
+    ax.plot([table["share_low"], table["share_high"]], [rows, rows], color=INK, linewidth=1.2)
+    ax.plot(table["unique"], rows, "D", color="white", markeredgecolor=RED, markeredgewidth=2, markersize=6,
+            label="lost if only this group is hidden")
+    ax.axvline(0, color=INK, linewidth=1)
+    ax.set_yticks(rows, table.index)
+    ax.set_xlabel("Points of C-index above random (1 point = 0.01)")
+    ax.legend(frameon=False, loc="lower right")
+    tidy(ax, "x")
+    fig.suptitle("Where the submitted model's score comes from", x=0.01, ha="left", fontsize=12.5)
+    fig.text(0.01, -0.01, "All 1,024 combinations of 10 feature groups, held-out patients. Black lines: 95% intervals.",
+             color=MUTED, fontsize=9, va="top")
+    fig.tight_layout()
+    fig.savefig(REPORTS / "figures/blend_drivers.png")
+
+
+def typical_cases():
+    """Three typical cases from real groups: who they are, why the model scores them so, and what really happened."""
+    cases = pd.read_csv(REPORTS / "typical_cases.csv", index_col=0)
+    curves = pd.read_csv(REPORTS / "typical_cases_curves.csv")
+    colours = {"Low risk": BLUE, "Middle": GRAY, "High risk": RED}
+    traits = ["aged 70+", "de novo", "ECOG 1+", "grade 3", "3+ metastasis sites", "code METALOC4", "had prior drugs"]
+    effects = cases[cases.index.str.startswith("effect: ")].rename(index=lambda n: n.removeprefix("effect: ")) * 100
+    effects = effects.loc[effects.abs().max(axis=1).sort_values().index[-7:]]
+    fig, axes = plt.subplots(1, 3, figsize=(14, 4.8), gridspec_kw={"width_ratios": [1, 1.15, 1.2]})
+    for i, (case, colour) in enumerate(colours.items()):
+        spread = [y + 0.26 * (1 - i) for y in range(len(traits))]
+        axes[0].barh(spread, 100 * cases.loc[traits[::-1], case], height=0.24, color=colour, label=case)
+        spread = [y + 0.26 * (1 - i) for y in range(len(effects))]
+        axes[1].barh(spread, effects[case], height=0.24, color=colour)
+        part = curves[curves["case"] == case]
+        axes[2].fill_between(part["day"] / 365, 100 * part["low"], 100 * part["high"], color=colour, alpha=0.18, linewidth=0)
+        axes[2].plot(part["day"] / 365, 100 * part["free"], color=colour, linewidth=2)
+        axes[2].text(4.15, 100 * part["free"].iloc[-1], case, color=colour, va="center")
+    axes[0].set_yticks(range(len(traits)), traits[::-1])
+    axes[0].set(xlabel="Share of the group (%)", xlim=(0, 100))
+    axes[0].set_title("1. Who are they?", loc="left", fontsize=11)
+    axes[1].axvline(0, color=INK, linewidth=1)
+    axes[1].set_yticks(range(len(effects)), effects.index)
+    axes[1].set_xlabel("← lowers     risk score (points of 100)     raises →")
+    axes[1].set_title("2. Why does the model say so?", loc="left", fontsize=11)
+    axes[2].set(xlabel="Years since treatment start", ylabel="Still progression-free (%)", ylim=(0, 102), xlim=(0.2, 4.9),
+                xticks=[1, 2, 3, 4])
+    axes[2].set_title("3. What really happened?", loc="left", fontsize=11)
+    for ax, axis in zip(axes, ("x", "x", "y"), strict=True):
+        tidy(ax, axis)
+    fig.suptitle("Three typical cases, each the average of more than 100 real patients", x=0.01, ha="left", fontsize=13)
+    fig.legend(*axes[0].get_legend_handles_labels(), frameon=False, ncols=3, loc="upper right", fontsize=10)
+    fig.text(0.01, -0.01, "Lowest, middle and highest tenth of predicted risk among held-out patients. Bands: 95% intervals. "
+             "Effects describe the model, not causes.", color=MUTED, fontsize=9, va="top")
+    fig.tight_layout()
+    fig.savefig(REPORTS / "figures/typical_cases.png")
+
+
 if __name__ == "__main__":
     models = pd.read_csv(REPORTS / "significance.csv", index_col=0).drop(index="cox").rename(index=MODEL_NAMES)
     intervals(models, "Only the blend beats Cox beyond luck, and only on random patients",
@@ -194,3 +253,5 @@ if __name__ == "__main__":
     captum()
     additive_curves()
     recurrent_puzzle()
+    blend_drivers()
+    typical_cases()

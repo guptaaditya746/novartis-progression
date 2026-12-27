@@ -25,6 +25,9 @@ horizon classifiers (IPCW), discrete hazard, DeepSurv, DeepHit, and the pretrain
 ## What drives the predictions
 
 Five features carry most of the signal: 0.630 with five, 0.637 with all 38. Details in section 8 of the notes.
+In the submitted model, metastasis sites and prior drugs earn half of the score above random.
+
+![Three typical cases](reports/figures/typical_cases.png)
 
 ![Top features only](reports/figures/top_k_features.png)
 

@@ -562,6 +562,53 @@ flowchart LR
 - Time since diagnosis is the one clearly bent curve: flat at first, then lower risk for a long time since diagnosis. Cox can only draw straight lines.
 - The price: it is weaker than Cox on new patient types (-0.008). The curves describe the model, not causes, and the band shows only disagreement between networks.
 
+### 8c. What drives the submitted model? (`scripts/run_blend_shapley.py`)
+
+This explains the model we really submitted: all six members, TabPFN included. We hide feature groups in all 1,024 possible combinations and measure the score each time.
+That gives **exact** Shapley values: each group's fair share of the score. Held-out patients, every patient once.
+
+```mermaid
+flowchart LR
+    A[10 feature groups] --> B[1,024 combinations<br/>of hidden groups]
+    B --> C[All six models score<br/>the held-out patients]
+    C --> D[C-index of each<br/>combination]
+    D --> E[Fair share<br/>of each group]
+```
+
+![Where the score comes from](reports/figures/blend_drivers.png)
+
+- **From random (0.500) to 0.640 is 14 points. Two groups earn half of them:** metastasis sites (3.9) and prior drugs (3.2).
+- Age and menopause (2.0), diagnosis (1.9) and receptors and grade (1.5) are also clear of zero.
+- **Not proven:** ECOG, event and drug counts, current therapy, dose action, prior surgery and radiation. Their intervals include zero.
+- **Blue bar against orange diamond:** the diamond is what we lose if only this group is hidden. It is smaller, because the groups overlap: when one is
+  missing, others fill in. Age earns 2.0 points, but hiding it alone costs only 0.7. "I removed it and little changed" does not mean "it carries no signal".
+- **The six models largely agree** on the two top groups. TabPFN leans more on diagnosis (16% of its total effect, against 6% for Cox).
+- The five-fold score here is 0.640, not 0.644, because it uses 5 of the 15 folds.
+
+### 8d. Case study: three typical patients
+
+Built from real held-out patients, but **no single person is shown**: each case is the average of more than 100 patients with similar predicted risk (lowest, middle and highest tenth).
+
+![Three typical cases](reports/figures/typical_cases.png)
+
+| | Low risk | Middle | High risk |
+|---|---:|---:|---:|
+| Patients | 111 | 111 | 115 |
+| Risk score (0-100) | 7 | 48 | 93 |
+| Aged 70+ | 65% | 32% | 23% |
+| ECOG 1+ | 17% | 48% | 58% |
+| Masked site code METALOC4 | 0% | 5% | 82% |
+| Had prior drugs | 48% | 44% | 90% |
+| **Really progression-free after 1 year** | **97%** | 84% | **64%** |
+| **After 3 years** | **80%** | 46% | **28%** |
+
+**How to tell it in an interview:** "The model puts these patients in the top tenth. Mostly because of the metastasis sites, +23 points, and earlier drug treatment, +14. And it was right
+as a group: after three years only 28% were progression-free, against 80% in the lowest tenth. For one single patient it can still be wrong: 28% of the high-risk group did well."
+
+- **Good at the ends, unsure in the middle.** A C-index of 0.64 sounds weak, yet the two ends are clearly different. That is where such a model could be useful.
+- Older patients have *lower* predicted risk here. That is a pattern in this registry, not advice.
+- `METALOC4` is a masked code. We report it and do not guess what it means.
+
 ## 9. Engineering
 
 | Part | Where | What it does |
@@ -949,6 +996,24 @@ Answer out loud in under 90 seconds, write your version, and only then open the 
 
    </details>
 
+33. Your model has a C-index of only 0.64. Is it useless?
+   > *your answer*
+
+   <details><summary>Model answer</summary>
+
+   No, but its use is limited. In the highest tenth of predicted risk, 28% were still progression-free after three years; in the lowest tenth, 80%. So it separates the extremes well. In the middle it says little, and for one single patient it is often wrong. I would use it to choose groups, for example for a trial or for closer follow-up, not to decide one person's treatment. It also needs a test on patients from another source first.
+
+   </details>
+
+34. You hide a feature and the score hardly changes. Is the feature useless?
+   > *your answer*
+
+   <details><summary>Model answer</summary>
+
+   Not necessarily. Other features may carry the same information. In our model, hiding age alone costs 0.7 points, but its fair share over all combinations is 2.0. Shapley values average over every combination, so they show this overlap. For ten groups that is 1,024 combinations, which I could compute exactly. For 38 single features it would be far too many, so there I would sample.
+
+   </details>
+
 **Code to explain line by line:** `cindex` in `metric.py`, then `cox_loss`, `martingale_residuals` and `pairwise_loss` in `models.py`.
 
 <details><summary>What each function does, step by step</summary>
@@ -1015,9 +1080,10 @@ Every step ends with a result in these notes, whether it worked or not.
 - [x] E. **Blending:** learned weights do not beat equal weights (6j)
 - [x] F. **Beyond the C-index:** percentages are about right on random patients, but 6-10 points off on new kinds of patients (6i)
 - [x] G. **API:** percentiles now come from out-of-fold predictions
-- [x] H. **Interview kit:** 32 model answers, a 60-second pitch and CV bullet points (section 10). Next: practise out loud
+- [x] H. **Interview kit:** 34 model answers, a 60-second pitch and CV bullet points (section 10). Next: practise out loud
 
 - [x] I. **More PyTorch:** 64-network ensembles and an additive model give no gain (6l); Captum explanations pass most truth tests (8b)
 - [x] J. **Why trees fail on recurrent patients:** 5 training patients decide it (6m)
+- [x] K. **Explain the submitted model:** metastasis sites and prior drugs earn half of the score (8c); case study of three typical patients (8d)
 
 Kaggle submissions: only when a change beats the current best on both local tests by more than noise, never to tune on the leaderboard.
