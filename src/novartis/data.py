@@ -17,13 +17,26 @@ DAY_COLUMNS = {
 }
 
 
-def load_split(root, split):
-    """Return (patients, tables) for split 'train' or 'test'."""
+def load_split(root, split, drop_invalid=False):
+    """Return (patients, tables) for split 'train' or 'test'.
+
+    Training stops on any broken assumption. Scoring uses drop_invalid=True, so an
+    unexpected row in the hidden data is ignored (never used) instead of crashing the run.
+    """
     root = Path(root)
     patients = pd.read_csv(root / f"{split}.csv")
     tables = {name: pd.read_csv(root / split / f"{name}.csv") for name in DAY_COLUMNS}
+    if drop_invalid:
+        tables = {name: drop_invalid_rows(name, table, patients) for name, table in tables.items()}
     validate(patients, tables)
     return patients, tables
+
+
+def drop_invalid_rows(name, table, patients):
+    keep = table[ID].isin(patients[ID]) & ~(table[DAY_COLUMNS[name]] > LANDMARK).any(axis=1)
+    if not keep.all():
+        print(f"{name}: ignored {(~keep).sum()} rows after day {LANDMARK} or without a patient")
+    return table[keep]
 
 
 def validate(patients, tables):

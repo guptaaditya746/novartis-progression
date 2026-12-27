@@ -25,23 +25,33 @@ def cox_loss(beta, X, time, event, l2):
     return loss, grad
 
 
+class Standardiser:
+    """Median imputation, clipping and scaling, all learned from the training fold only."""
+
+    def fit(self, X):
+        self.columns = [c for c in X if X[c].nunique() > 1]
+        X = X[self.columns]
+        self.median, self.low, self.high = X.median(), X.quantile(0.01), X.quantile(0.99)
+        Z = self._clean(X)
+        self.mean, self.std = Z.mean(), Z.std().replace(0, 1.0)
+        return self
+
+    def _clean(self, X):
+        return X[self.columns].fillna(self.median).clip(self.low, self.high, axis=1)
+
+    def transform(self, X):
+        return ((self._clean(X) - self.mean) / self.std).to_numpy(float)
+
+
 class RidgeCox:
-    """Median imputation, clipping, scaling and Cox weights, all learned from the training fold only."""
+    """Linear risk score trained on the Cox loss."""
 
     def __init__(self, l2=0.3):
         self.l2 = l2
 
-    def _prepare(self, X):
-        Z = X[self.columns].fillna(self.median).clip(self.low, self.high, axis=1)
-        return ((Z - self.mean) / self.std).to_numpy(float)
-
     def fit(self, X, time, event):
-        self.columns = [c for c in X if X[c].nunique() > 1]
-        X = X[self.columns]
-        self.median, self.low, self.high = X.median(), X.quantile(0.01), X.quantile(0.99)
-        Z = X.fillna(self.median).clip(self.low, self.high, axis=1)
-        self.mean, self.std = Z.mean(), Z.std().replace(0, 1.0)
-        result = self._optimise(self._prepare(X), np.asarray(time, float), np.asarray(event, float))
+        self.scaler = Standardiser().fit(X)
+        result = self._optimise(self.scaler.transform(X), np.asarray(time, float), np.asarray(event, float))
         if not result.success:
             raise RuntimeError(f"{type(self).__name__} fit failed: {result.message}")
         self.beta = result.x
@@ -53,7 +63,7 @@ class RidgeCox:
         return minimize(cox_loss, np.zeros(Z.shape[1]), args=args, jac=True, method="L-BFGS-B")
 
     def predict(self, X):
-        return self._prepare(X) @ self.beta
+        return self.scaler.transform(X) @ self.beta
 
 
 class XGBCox:
@@ -202,3 +212,80 @@ class PairwiseRidge(RidgeCox):
         earlier = (time[:, None] < time) | ((time[:, None] == time) & (event == 0))
         first, second = np.nonzero(earlier & (event[:, None] == 1))
         return minimize(pairwise_loss, np.zeros(Z.shape[1]), args=(Z, first, second, self.l2), jac=True, method="L-BFGS-B")
+
+
+def censoring_survival(time, event):
+    """Kaplan-Meier curve of being lost to follow-up. Returns G(t-) as a function."""
+    time, lost = np.asarray(time, float), 1.0 - np.asarray(event, float)
+    unique, inverse = np.unique(time, return_inverse=True)
+    at_risk = len(time) - np.searchsorted(np.sort(time), unique, side="left")
+    curve = np.concatenate([[1.0], np.cumprod(1 - np.bincount(inverse, weights=lost) / at_risk)])
+    return lambda t: curve[np.searchsorted(unique, t, side="left")]
+
+
+def horizon_weights(time, event, horizon, floor=0.1):
+    """Labels and IPCW weights for 'progressed by this day?'.
+
+    Patients lost before the horizon have no answer, so they get weight 0. Those we
+    could observe count extra, to stand in for similar patients who were lost.
+    """
+    time, event = np.asarray(time, float), np.asarray(event, int)
+    label = ((time <= horizon) & (event == 1)).astype(int)
+    known = (label == 1) | (time > horizon)
+    still_seen = censoring_survival(time, event)(np.minimum(time, horizon))
+    return label, known / np.maximum(still_seen, floor)
+
+
+TREE_PARAMS = {"objective": "binary:logistic", "eta": 0.03, "max_depth": 2, "min_child_weight": 5, "subsample": 0.7,
+               "colsample_bytree": 0.4, "lambda": 10.0, "nthread": 2}
+
+
+class HorizonClassifiers:
+    """One boosted classifier per horizon, with their ranks averaged."""
+
+    def __init__(self, horizons=(250, 400, 700, 1100), rounds=200, seed=0):
+        self.horizons, self.rounds, self.params = horizons, rounds, {**TREE_PARAMS, "seed": seed}
+
+    def fit(self, X, time, event):
+        self.members = []
+        for horizon in self.horizons:
+            label, weight = horizon_weights(time, event, horizon)
+            self.members.append(xgb.train(self.params, xgb.DMatrix(X, label=label, weight=weight), self.rounds))
+        return self
+
+    def predict(self, X):
+        return np.mean([rankdata(m.predict(xgb.DMatrix(X), output_margin=True)) / len(X) for m in self.members], axis=0)
+
+
+class DiscreteHazard:
+    """One row per patient per interval: 'still progression-free at the start, progressed during it?'"""
+
+    def __init__(self, intervals=8, rounds=250, seed=0):
+        self.intervals, self.rounds, self.params = intervals, rounds, {**TREE_PARAMS, "seed": seed}
+
+    def fit(self, X, time, event):
+        time, event = np.asarray(time, float), np.asarray(event, int)
+        # Edges at quantiles of progression times, so each interval holds a similar number of events.
+        self.edges = np.unique(np.quantile(time[event == 1], np.linspace(0, 1, self.intervals + 1)[1:-1]))
+        last = np.searchsorted(self.edges, time, side="left")
+        patient = np.repeat(np.arange(len(time)), last + 1)
+        interval = np.concatenate([np.arange(k + 1) for k in last])
+        label = event[patient] * (interval == last[patient])
+        # A patient lost during an interval did not complete it, so that row says nothing.
+        keep = (interval < last[patient]) | (event[patient] == 1)
+        rows = X.iloc[patient[keep]].assign(interval=interval[keep])
+        self.model = xgb.train(self.params, xgb.DMatrix(rows, label=label[keep]), self.rounds)
+        return self
+
+    def predict(self, X):
+        hazard = [self.model.predict(xgb.DMatrix(X.assign(interval=k))) for k in range(len(self.edges) + 1)]
+        return -np.log1p(-np.array(hazard)).sum(axis=0)
+
+
+def predict_by_study(model, X, study):
+    """Predict each study on its own, so rank averaging never mixes the two populations."""
+    study, risk = np.asarray(study), np.empty(len(X))
+    for value in np.unique(study):
+        rows = study == value
+        risk[rows] = model.predict(X[rows])
+    return risk

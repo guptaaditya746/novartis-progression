@@ -1,13 +1,16 @@
 import numpy as np
 import pandas as pd
 import pytest
+import torch
 from lifelines import CoxPHFitter
 from lifelines.utils import concordance_index
 
-from novartis.data import DAY_COLUMNS, ID, validate
+from novartis.data import DAY_COLUMNS, ID, drop_invalid_rows, validate
 from novartis.features import baseline_last_change
 from novartis.metric import cindex, competition_score
-from novartis.models import PairwiseRidge, RidgeCox, cox_loss, martingale_residuals, pairwise_loss
+from novartis.models import PairwiseRidge, horizon_weights, RidgeCox, cox_loss, martingale_residuals, pairwise_loss
+from novartis.neural import deephit_loss, torch_cox_loss
+from novartis.validation import group_splits
 
 
 @pytest.fixture
@@ -44,9 +47,9 @@ def test_cox_agrees_with_lifelines(survival):
     X, time, event = survival
     time = time + np.random.default_rng(1).uniform(0, 0.5, 300)  # break ties: lifelines uses Efron, we use Breslow
     model = RidgeCox(l2=0.0).fit(X, time, event)
-    clipped = X.clip(model.low, model.high, axis=1)
+    clipped = X.clip(model.scaler.low, model.scaler.high, axis=1)
     reference = CoxPHFitter().fit(clipped.assign(t=time, e=event), "t", "e")
-    np.testing.assert_allclose(model.beta / model.std, reference.params_, rtol=1e-2, atol=1e-3)
+    np.testing.assert_allclose(model.beta / model.scaler.std, reference.params_, rtol=1e-2, atol=1e-3)
 
 
 def test_cox_preprocessing_uses_training_data_only(survival):
@@ -89,3 +92,40 @@ def test_pairwise_model_ranks_earlier_events_higher(survival):
 def test_martingale_residuals_sum_to_zero(survival):
     _, time, event = survival
     assert martingale_residuals(time, event).sum() == pytest.approx(0, abs=1e-9)
+
+
+def test_scoring_ignores_late_and_orphan_rows():
+    patients = pd.DataFrame({ID: ["a"]})
+    visits = pd.DataFrame({ID: ["a", "a", "b"], "ECOGDAY": [50, 100, 10], "ECOG": [0, 1, 1]})
+    assert drop_invalid_rows("ECOG", visits, patients)["ECOGDAY"].tolist() == [50]
+
+
+def test_horizon_weights():
+    # Day 10 progressed, day 20 lost, days 30 and 40 still followed at the horizon of 25.
+    label, weight = horizon_weights([10, 20, 30, 40], [1, 0, 1, 0], horizon=25)
+    assert label.tolist() == [1, 0, 0, 0]
+    # After day 20, one of three patients was lost, so the remaining two count 1.5 times.
+    np.testing.assert_allclose(weight, [1, 0, 1.5, 1.5])
+
+
+def test_deepsurv_loss_matches_cox_loss(survival):
+    X, time, event = survival
+    order = np.argsort(-time, kind="stable")
+    beta = np.array([0.3, -0.2, 0.1])
+    expected = cox_loss(beta, X.to_numpy()[order], time[order], event[order].astype(float), 0.0)[0]
+    actual = torch_cox_loss(torch.tensor(X.to_numpy() @ beta), torch.tensor(time), torch.tensor(event))
+    assert float(actual) == pytest.approx(expected)
+
+
+def test_deephit_likelihood():
+    p = torch.tensor([[0.2, 0.3, 0.5], [0.2, 0.3, 0.5]])
+    # Progressed in bin 1 -> p = 0.3. Lost in bin 0 -> anything later, p = 0.8.
+    loss = deephit_loss(p, torch.tensor([1, 0]), torch.tensor([1, 0]), torch.tensor([1.0, 0.0]), rank_weight=0.0)
+    assert float(loss) == pytest.approx(-(np.log(0.3) + np.log(0.8)) / 2, abs=1e-6)
+
+
+def test_group_splits_keep_groups_apart():
+    X = pd.DataFrame({"AGEGROUP": [1, 5, 4, 2], "de_novo": [0, 1, 0, 1], "ecog_last": [0, np.nan, 1, 0]})
+    for name, (train, valid) in group_splits(X).items():
+        assert not set(train) & set(valid), name
+    assert group_splits(X)["test on ECOG 0"][1].tolist() == [0, 3]

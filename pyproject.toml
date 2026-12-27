@@ -6,7 +6,9 @@ requires-python = ">=3.11"
 dependencies = ["pandas", "scipy", "scikit-learn", "xgboost", "catboost", "scikit-survival"]
 
 [project.optional-dependencies]
-dev = ["pytest", "lifelines", "lightgbm", "shap", "matplotlib", "jupyterlab"]
+neural = ["torch"]
+pretrained = ["torch", "tabpfn", "omegaconf", "lifelines", "huggingface_hub", "tqdm"]
+dev = ["pytest", "torch", "lifelines", "lightgbm", "shap", "matplotlib", "jupyterlab"]
 
 [build-system]
 requires = ["setuptools>=68"]

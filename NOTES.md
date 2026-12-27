@@ -2,7 +2,7 @@
 
 The one file to follow. Work top to bottom, tick boxes, and write answers in your own words.
 
-**Now:** models, steps 1-3 done · **Next:** neural and foundation models (steps 4-6), first Kaggle submission
+**Now:** models steps 1-6 built, first submission scored 0.69 · **Next:** explain and improve the blend
 **Deadlines (23:59 UTC):** join/merge 11 Mar 2027 · final submission 18 Mar 2027 · 3 submissions per day
 
 ## 1. The problem in five lines
@@ -71,42 +71,72 @@ As of 27 Dec 2026. These are participants' claims, not things we have checked.
 
 ## 6. Experiment log
 
-Same 15 folds for every row (5-fold, repeated 3 times). Registry patients only, so this says nothing direct about the trial half.
+Two tests for every model, on identical splits. All use registry patients only, because trial outcomes are hidden.
+- **CV:** 15 random folds. "How well does it rank new patients of the same kind?"
+- **Shift:** 6 tests that train on one kind of patient and score another (age 70+ / under 70, de novo / recurrent, ECOG 0 / 1+). "Does it survive a change of population?"
 
-| # | Model | Features | CV C-index | vs reference | Folds won |
-|---|---|---|---:|---:|---:|
-| 1 | Cox | ECOG only | 0.5364 | -0.0942 | 0/15 |
-| 2 | Cox | history | 0.6266 | -0.0040 | 3/15 |
-| 3 | Cox (reference) | history + ECOG | 0.6306 | - | - |
-| 4 | Cox | all | 0.6243 | -0.0063 | 6/15 |
-| 5 | XGBoost Cox | history + ECOG | 0.6335 | +0.0030 | 10/15 |
-| 6 | XGBoost Cox | all | 0.6178 | -0.0127 | 3/15 |
-| 7 | **Cox + XGBoost** | **history + ECOG** | **0.6375** | **+0.0069** | **11/15** |
-| 8 | Cox + XGBoost | all | 0.6270 | -0.0036 | 6/15 |
+Rebuild with `python scripts/run_experiments.py {baseline,models,pretrained}`. Per-fold scores are in `reports/`.
 
-Second run, all on history + ECOG, same folds. Default-style settings, nothing tuned.
+### 6a. Which features? (reference: Cox on history + ECOG)
 
-| # | Model | CV C-index | vs Cox | Folds won |
+| Model | CV | vs Cox | Folds won | Shift | vs Cox | Tests won |
+|---|---:|---:|---:|---:|---:|---:|
+| cox+xgb, history+ecog | 0.6375 | +0.0069 | 11/15 | 0.6130 | +0.0031 | 5/6 |
+| xgb, history+ecog | 0.6335 | +0.0030 | 10/15 | 0.6029 | -0.0070 | 2/6 |
+| cox, history+ecog | 0.6306 | +0.0000 | 0/15 | 0.6099 | +0.0000 | 0/6 |
+| cox+xgb, all | 0.6270 | -0.0036 | 6/15 | 0.6012 | -0.0087 | 0/6 |
+| cox, history | 0.6266 | -0.0040 | 3/15 | 0.6095 | -0.0004 | 1/6 |
+| cox, all | 0.6243 | -0.0063 | 6/15 | 0.6064 | -0.0035 | 0/6 |
+| xgb, all | 0.6178 | -0.0127 | 3/15 | 0.5819 | -0.0280 | 0/6 |
+| cox, ecog | 0.5364 | -0.0942 | 0/15 | 0.5203 | -0.0896 | 0/6 |
+
+- History carries most of the signal. ECOG alone is weak but adds a little.
+- Adding all visit data (65 features) hurts everywhere, and hurts trees most under shift.
+
+### 6b. Which model? (all on history + ECOG, default-style settings, nothing tuned)
+
+| Model | CV | vs Cox | Folds won | Shift | vs Cox | Tests won |
+|---|---:|---:|---:|---:|---:|---:|
+| family_blend | 0.6411 | +0.0105 | 12/15 | 0.6146 | +0.0047 | 5/6 |
+| horizon_classifiers | 0.6379 | +0.0073 | 10/15 | 0.6103 | +0.0004 | 4/6 |
+| cox+xgb | 0.6375 | +0.0069 | 11/15 | 0.6130 | +0.0031 | 5/6 |
+| survival_forest | 0.6365 | +0.0059 | 10/15 | 0.6058 | -0.0042 | 4/6 |
+| xgb_aft | 0.6362 | +0.0056 | 10/15 | 0.6048 | -0.0051 | 2/6 |
+| martingale_trees | 0.6361 | +0.0055 | 9/15 | 0.6091 | -0.0008 | 4/6 |
+| pairwise | 0.6336 | +0.0030 | 12/15 | 0.6108 | +0.0009 | 4/6 |
+| xgb | 0.6335 | +0.0030 | 10/15 | 0.6029 | -0.0070 | 2/6 |
+| cox | 0.6306 | +0.0000 | 0/15 | 0.6099 | +0.0000 | 0/6 |
+| discrete_hazard | 0.6304 | -0.0001 | 8/15 | 0.6053 | -0.0046 | 2/6 |
+| deepsurv | 0.6292 | -0.0014 | 5/15 | 0.6067 | -0.0032 | 1/6 |
+| deephit | 0.6235 | -0.0071 | 4/15 | 0.5971 | -0.0128 | 1/6 |
+| catboost_cox | 0.6171 | -0.0135 | 6/15 | 0.6101 | +0.0002 | 3/6 |
+
+`family_blend` = Cox + XGBoost Cox + forest + AFT + pairwise, equal weights, fixed before seeing any score.
+
+- **The equal-weight blend is best on both tests.** Different models make different mistakes, and averaging cancels some.
+- **Good on CV does not mean good under shift.** XGBoost, AFT and the forest beat Cox on random folds but lose to it on the shift tests.
+- **Why:** trained on de novo patients and tested on recurrent ones, linear models keep 0.60-0.61 (Cox, pairwise, DeepSurv) while trees drop to 0.56-0.57. A likely reason: trees cannot extrapolate to feature values they never saw.
+- **Neural nets do not help here.** DeepSurv matches Cox at best; DeepHit is worse. Expected with 1,146 patients.
+
+### 6c. Pretrained models
+
+Running (slow on CPU). Results go here.
+
+**Be careful:** scores vary by about 0.03 between folds, folds overlap, and there are only 6 shift tests. Treat gaps under 0.005 as unproven. The shift groups are a rough stand-in, not the real trial.
+
+### 6d. Kaggle submissions
+
+| Date | Model | CV | Shift | Public score |
 |---|---|---:|---:|---:|
-| 9 | Random survival forest | 0.6365 | +0.0059 | 10/15 |
-| 10 | XGBoost AFT | 0.6362 | +0.0056 | 10/15 |
-| 11 | Extra trees on martingale residuals | 0.6360 | +0.0055 | 9/15 |
-| 12 | Pairwise ridge | 0.6336 | +0.0030 | 12/15 |
-| 13 | CatBoost Cox | 0.6171 | -0.0135 | 6/15 |
+| 27 Dec 2026 | Cox + XGBoost, history + ECOG ([private notebook](https://www.kaggle.com/code/adi4r86/novartis-cox-xgb-blend)) | 0.6375 | 0.6130 | **0.69** |
 
-**What it shows**
-- Runs 9-12: very different methods land within 0.003 of each other. The data is the limit, not the algorithm.
-- CatBoost is worst with these settings. That may be overfitting (depth 4, 400 rounds), so tune it before judging it.
-- Medical history carries most of the signal. ECOG alone is weak but adds a little.
-- Adding all visit data made both models worse here: 65 features is a lot for 1,146 patients.
-- A simple Cox nearly matches boosted trees, and blending the two is best.
-
-**Be careful:** scores vary by about 0.03 between folds, and the folds overlap. We also picked the best of 8 rows, so 0.6375 is slightly optimistic. Treat gains under 0.005 as unproven.
+Forum users report 0.68-0.70 for a similar CV, so this is a normal first score.
+How it works: `scripts/build_kaggle_notebook.py` bundles the package into one offline notebook, so local and Kaggle code never drift apart.
 
 ## 7. Models map
 
 **The big idea:** most algorithms cannot handle "we stopped watching this patient". Each family below solves that differently.
-Code for steps 1-3 is in `src/novartis/models.py`.
+Code: `models.py` (steps 1-3, 4b, 4c), `neural.py` (4a), `foundation.py` (5, 6), all in `src/novartis/`.
 
 | Step | Family | How it handles censoring | Status |
 |---|---|---|---|
@@ -115,12 +145,12 @@ Code for steps 1-3 is in `src/novartis/models.py`.
 | 2b | AFT | Predicts log time; a censored patient only gives a lower bound | done |
 | 2c | Martingale residuals | Observed minus expected events becomes a normal regression target | done |
 | 3 | Pairwise ranking | Trains only on pairs whose order is known, close to the metric | done |
-| 4a | DeepSurv, DeepHit | Neural net with the Cox loss, or with a distribution over time bins | next |
-| 4b | Discrete-time hazard | One row per patient per time interval, then normal classification | next |
-| 4c | Horizon classifiers | "Progressed by day h?", reweighted for patients lost earlier (IPCW) | next |
-| 5 | TabPFN v2 | Pretrained; needs a converted target such as 2c or 4c | next |
-| 6 | SurvivalPFN | Pretrained on synthetic survival data; takes censoring directly | next |
-| 7 | Blending | Average ranks of models that make different mistakes | started |
+| 4a | DeepSurv, DeepHit | Neural net with the Cox loss, or with a distribution over time bins | done |
+| 4b | Discrete-time hazard | One row per patient per time interval, then normal classification | done |
+| 4c | Horizon classifiers | "Progressed by day h?", reweighted for patients lost earlier (IPCW) | done |
+| 5 | TabPFN v2 | Pretrained; needs a converted target such as 2c or 4c | done |
+| 6 | SurvivalPFN | Pretrained on synthetic survival data; takes censoring directly | done |
+| 7 | Blending | Average ranks of models that make different mistakes | first version done |
 
 ### What public notebooks say (24 collected; nothing re-run)
 - SurvivalPFN runs in 16 notebooks. One author reports +0.0005 on normal validation and +0.002 to +0.014 on held-out patient groups. Weak but promising for the shift.
@@ -134,9 +164,18 @@ Reported by the mapping agents from reading the code. Confirm each one yourself.
 - [ ] [Multi-paradigm Cox-AFT](https://www.kaggle.com/code/avikdas567/landmark-pfs-prediction-via-multi-paradigm-cox-aft), cells 26, 28 and 34: does a high prediction mean high or low risk?
 - [ ] Same notebook, cell 29: how is the best epoch chosen, and why does that make the score too good?
 
-### Rules to respect
-- Participants report that the organisers advised against non-commercial models. That covers TabPFN 2.5 and newer, so use TabPFN v2.
-- Do not try to work out what masked codes mean. Participants report that the organisers asked people not to.
+### Rules to respect (organisers' own replies in the forum)
+- **Masked columns** ([thread](https://www.kaggle.com/competitions/novartis-breastcancer/discussion/771591)): do not try to recover their meaning. Use them as numbered codes only.
+  We use a plain count of all `METALOC` columns (`n_meta_sites`). Others asked if that is fine; no answer yet.
+- **Licences** ([thread](https://www.kaggle.com/competitions/novartis-breastcancer/discussion/769844)): they advise against *data* under non-commercial licences. The same reasoning likely applies to model weights, so avoid TabPFN 2.5 and newer. TabPFN v2 has been asked about, with no answer yet.
+- **Test features** ([thread](https://www.kaggle.com/competitions/novartis-breastcancer/discussion/771221)): using them without labels, inside the notebook, is generally acceptable.
+- **AI assistants** ([thread](https://www.kaggle.com/competitions/novartis-breastcancer/discussion/772695)): whether they may see patient-level rows is **unanswered**. Safe habit: share code and aggregate results only, never patient rows.
+- **Code sharing:** no private sharing outside your team, so this repo stays private.
+
+### Useful to know
+- `scikit-survival` and `lifelines` are not in Kaggle's image and submissions run offline. The forest needs an attached package, or use martingale trees instead.
+- One participant's best public gain came from adding a model that *disagrees* with the blend, not from tuning weights ([thread](https://www.kaggle.com/competitions/novartis-breastcancer/discussion/772581)).
+- Shrinking Cox towards published hazard ratios did not help another participant ([thread](https://www.kaggle.com/competitions/novartis-breastcancer/discussion/769465)).
 
 ## 8. Interview questions from this stage
 
@@ -165,6 +204,17 @@ Answer out loud in under 90 seconds, then write your version.
 11. Five different models score almost the same. What does that tell you?
    > *your answer*
 
+12. Your boosted trees win on CV but lose under shift. Which model do you ship?
+   > *your answer*
+13. What is IPCW, and what goes wrong if you just drop censored patients?
+   > *your answer*
+14. What does DeepSurv change compared with Cox? What does DeepHit no longer assume?
+   > *your answer*
+15. How can a pretrained model predict on your table without training on it?
+   > *your answer*
+16. Why fix the number of epochs instead of keeping the best validation epoch?
+   > *your answer*
+
 **Code to explain line by line:** `cindex` in `metric.py`, then `cox_loss`, `martingale_residuals` and `pairwise_loss` in `models.py`.
 
 ## 9. My reading notes
@@ -176,8 +226,9 @@ Answer out loud in under 90 seconds, then write your version.
 ## 10. Roadmap
 
 - [x] Stage 1: data checks, features, metric, tests, first baseline
-- [ ] First submission: package the blend as an offline Kaggle notebook, ranking inside each study
-- [ ] Stage 2: validation that imitates the shift (hold out whole patient groups)
-- [ ] Stage 3: models, following the map in section 7 (steps 1-3 done)
+- [x] First submission: offline Kaggle notebook, ranked inside each study (public 0.69)
+- [x] Stage 2: validation that imitates the shift (hold out whole patient groups)
+- [x] Stage 3: models, following the map in section 7
+- [ ] Improve: submit the family blend, tune, add features that survive shift
 - [ ] Stage 4: explainability, comparing several libraries on the same model
 - [ ] Stage 5: engineering (MLflow, FastAPI, Docker, CI, drift checks)
