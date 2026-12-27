@@ -1,8 +1,5 @@
 data/
 .venv/
-resources/notebooks/
-resources/discussions/
-resources/pages/
 submissions/
 mlruns/
 __pycache__/
@@ -12,3 +9,4 @@ __pycache__/
 .env
 *token*
 *.egg-info/
+resources/
