@@ -13,5 +13,5 @@ resources/
 artifacts/
 mlflow.db
 mlartifacts/
-.tools/
 slurm-*.log
+cluster/jobs.jsonl

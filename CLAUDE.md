@@ -22,7 +22,10 @@ The user must be able to explain everything: prefer simple code, and explain in 
 - Kaggle notebook: `.venv/bin/python scripts/build_kaggle_notebook.py <name>`
 
 ## On the Slurm cluster
-- Set up once with `bash cluster/setup.sh` inside a compute session. Batch jobs: `sbatch cluster/job.sbatch <script>`.
-- Do not run heavy work on the login node. Ask the user for the GPU rules before submitting jobs.
-- Most models need CPUs only. Request a GPU just for TabPFN and SurvivalPFN.
+The user's Slurm policy (`~/thesis/thesis-research-agent/docs/slurm-execution-policy.md` on the cluster) applies. In short:
+- Data and weights: `bash cluster/get_data.sh` once. Everything else: `sbatch --job-name=nv-<stage> cluster/job.sbatch <script>`.
+- One run is one job. No heavy work on the login node, no `nohup`, no steps inside the user's own interactive jobs.
+- GPU only for TabPFN and SurvivalPFN, smallest first: `--gres=gpu:2g.10gb:1`, then `gpu:3g.20gb:1`. Never H100. No second GPU without asking.
+- Smoke test every new launcher first. Submit, return, then check with `squeue`/`sacct`; no long waits.
+- Afterwards: check that the job ended, the results are in `reports/`, and `/var/tmp/$USER-novartis/run-*` is gone.
 - The home folder is readable by others: keep the repo folder at mode 700.
