@@ -27,6 +27,8 @@ def best_device():
 class TabPFNMartingale:
     """TabPFN v2 cannot read censored data, so it regresses martingale residuals instead."""
 
+    fit_mode = "fit_preprocessors"  # "fit_with_cache" is a little faster when scoring very many rows
+
     def __init__(self, estimators=4, seed=0):
         self.estimators, self.seed = estimators, seed
 
@@ -34,7 +36,7 @@ class TabPFNMartingale:
         from tabpfn import TabPFNRegressor
 
         self.model = TabPFNRegressor(model_path=str(WEIGHTS / "tabpfn_v2/tabpfn-v2-regressor.ckpt"), device=best_device(),
-                                     n_estimators=self.estimators, random_state=self.seed)
+                                     n_estimators=self.estimators, random_state=self.seed, fit_mode=self.fit_mode)
         self.model.fit(X.to_numpy(float), martingale_residuals(time, event))
         return self
 

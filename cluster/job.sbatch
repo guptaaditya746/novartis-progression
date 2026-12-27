@@ -37,7 +37,7 @@ save_results() {  # copy back only what this run wrote, via a temporary name, an
     else
       echo "COULD NOT SAVE ${file#"$run"/}"; bad=1
     fi
-  done < <(find "$run/reports" "$run/data/cache" "$run/artifacts" -type f -newer "$run/.staged" -print0 2>/dev/null)
+  done < <(find "$run/reports" "$run/data/cache" "$run/artifacts" "$run/mlflow.db" -type f -newer "$run/.staged" -print0 2>/dev/null)
   return $bad
 }
 
@@ -68,7 +68,7 @@ prepare() {  # runs in its own process group, so it can be stopped at any point
     done
   fi
   # Stage code, data and weights once per job. Python never imports from Ceph.
-  for item in pyproject.toml README.md src scripts tests examples kaggle reports data resources/models; do
+  for item in pyproject.toml README.md src scripts tests examples kaggle reports data resources/models mlflow.db; do
     if [ -e "$repo/$item" ]; then
       mkdir -p "$run/$(dirname "$item")"
       cp -r "$repo/$item" "$run/$(dirname "$item")/"

@@ -7,10 +7,10 @@ dependencies = ["pandas", "scipy", "scikit-learn", "xgboost", "joblib"]
 
 [project.optional-dependencies]
 serve = ["fastapi", "uvicorn"]
-experiments = ["catboost", "scikit-survival", "torch", "mlflow"]
+experiments = ["catboost", "scikit-survival", "torch", "mlflow", "optuna", "wandb"]
 pretrained = ["torch", "tabpfn", "omegaconf", "lifelines", "huggingface_hub", "tqdm"]
 explain = ["shap", "lime", "captum", "interpret-core", "matplotlib"]
-dev = ["pytest", "ruff", "httpx", "fastapi", "torch", "lifelines", "shap", "mlflow"]
+dev = ["pytest", "ruff", "httpx", "fastapi", "torch", "lifelines", "shap", "mlflow", "optuna", "wandb"]
 
 [build-system]
 requires = ["setuptools>=68"]

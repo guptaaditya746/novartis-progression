@@ -5,7 +5,7 @@
 Ranking breast cancer patients by risk of earlier progression, from their first 99 days of treatment.
 Built for the Kaggle competition [Novartis - Breast Cancer Progression Prediction](https://www.kaggle.com/competitions/novartis-breastcancer).
 
-**Learning notes, reading path and experiment log: [NOTES.md](NOTES.md)**
+**Learning notes, reading path and experiment log: [NOTES.md](NOTES.md)** · **Experiment dashboard: [Weights & Biases](https://wandb.ai/aditya_wandb/novartis-progression)** (private, needs the owner's login)
 
 ## Results so far
 
@@ -59,7 +59,17 @@ curl localhost:8000/predict -H 'content-type: application/json' -d @examples/pat
 `/predict` returns a relative risk from 0 to 1 (the average of five models' percentiles among the training patients; not a probability), `/drift` compares 100 or more patients with the training data,
 and `/docs` shows the full API. Research demo only, not a medical device.
 
-Browse the experiments with `.venv/bin/mlflow ui --backend-store-uri sqlite:///mlflow.db`
+## Track experiments
+
+Every model is one run on the [W&B dashboard](https://wandb.ai/aditya_wandb/novartis-progression): sort by `cv` (random patients), then by `shift` (new patient types).
+[How to read it](NOTES.md#the-experiment-dashboard-weights--biases). Only settings and scores are uploaded, never patient data.
+
+```bash
+.venv/bin/python scripts/run_pipeline.py --synthetic --trials 3 --splits 8  # check data, tune with Optuna, test, gate; made-up patients
+bash scripts/sync_wandb.sh                                                  # runs are saved offline; this uploads them
+```
+
+The same runs are in a local MLflow database. Browse them with `.venv/bin/mlflow ui --backend-store-uri sqlite:///mlflow.db`
 (fill it from the saved reports with `python -m novartis.tracking baseline models pretrained candidates`).
 
 ## Layout
@@ -76,7 +86,8 @@ Browse the experiments with `.venv/bin/mlflow ui --backend-store-uri sqlite:///m
 | `src/novartis/validation.py` | Shared random folds and group-shift tests |
 | `src/novartis/serving.py`, `api.py` | Single-patient scoring and the HTTP API |
 | `src/novartis/drift.py` | Checks whether new patients differ from the training patients |
-| `src/novartis/tracking.py` | Logs experiments to MLflow |
+| `src/novartis/tracking.py` | Logs experiments to MLflow and Weights & Biases |
+| `src/novartis/tuning.py` | Optuna search, and the gate a new model must pass |
 | `src/novartis/synthetic.py` | Made-up patients for tests, CI and demos |
 | `scripts/` | Experiment runner and Kaggle notebook builder |
 | `reports/` | Scores per model and per fold |

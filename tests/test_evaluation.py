@@ -12,6 +12,7 @@ from novartis.evaluation import (
     compare,
     kaplan_meier_at,
 )
+from novartis.explain import exact_shapley
 from novartis.metric import cindex
 from novartis.models import censoring_survival
 
@@ -89,3 +90,10 @@ def test_calibration_table_spots_probabilities_that_are_too_high():
     np.testing.assert_allclose(good["predicted"], good["observed"], atol=0.05)
     too_high = calibration_table(time, np.ones(6000), truth + 0.2, 365)
     assert (too_high["predicted"] - too_high["observed"]).min() > 0.1
+
+
+def test_exact_shapley_shares_an_interaction_equally():
+    known = (np.arange(8)[:, None] >> np.arange(3)) & 1
+    values = 2 * known[:, 0] + 3 * known[:, 0] * known[:, 1]  # player 2 does nothing
+    np.testing.assert_allclose(exact_shapley(values), [3.5, 1.5, 0], atol=1e-12)
+    assert exact_shapley(np.stack([values, values], axis=1)).shape == (3, 2)

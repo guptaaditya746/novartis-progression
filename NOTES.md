@@ -3,6 +3,7 @@
 The one file to follow. Work top to bottom, tick boxes, and write answers in your own words.
 
 **Now:** all roadmap steps A-H done, best public score 0.70 · tuning, learned blend weights and similarity weighting gave no proven gain · **Next:** mock interview with section 10
+**Dashboard:** [W&B](https://wandb.ai/aditya_wandb/novartis-progression) ([how to read it](#the-experiment-dashboard-weights--biases))
 **Deadlines (23:59 UTC):** join/merge 11 Mar 2027 · final submission 18 Mar 2027 · 3 submissions per day
 
 ## The whole project in one picture
@@ -567,7 +568,8 @@ flowchart LR
 |---|---|---|
 | CI | `.github/workflows/ci.yml` | On every push to main and every pull request: lint, tests, build the Docker image, start it, score one patient |
 | Made-up patients | `synthetic.py` | Made-up values in the main real columns (a subset), no real record. CI never sees competition data |
-| Tracking | `tracking.py` | Every `run_experiments.py` run goes into a local MLflow database |
+| Tracking | `tracking.py` | Runs go into a local MLflow database; scores also go to a private W&B dashboard (guide below) |
+| Tuning and gate | `tuning.py`, `run_pipeline.py` | Data check, Optuna search, honest test, and a gate that a new model must pass |
 | Serving | `serving.py`, `api.py`, `Dockerfile` | Scores patients over HTTP with the five-family blend, without TabPFN |
 | Drift | `drift.py` | PSI per feature: do new patients look like the training patients? |
 
@@ -584,6 +586,44 @@ flowchart LR
     end
     t4 --> s5
 ```
+
+### The experiment dashboard (Weights & Biases)
+
+**Open it: [wandb.ai/aditya_wandb/novartis-progression](https://wandb.ai/aditya_wandb/novartis-progression)** (private: log in with your own account)
+
+```mermaid
+flowchart LR
+    A[Run an experiment] --> B[Scores saved offline<br/>on this machine]
+    B --> C[bash scripts/sync_wandb.sh]
+    C --> D[W&B dashboard:<br/>sort, filter, compare]
+    A --> E[MLflow: the same scores,<br/>local only]
+```
+
+**What the names mean.** One run is one model. `models: xgb, history+ecog` = experiment stage, model, feature set.
+
+| Column | Meaning | How to read it |
+|---|---|---|
+| `cv` | C-index on random patients | Higher is better; 0.5 is random |
+| `shift` | C-index on new patient types | The one to trust for the trial patients |
+| `cv_vs_ref`, `shift_vs_ref` | Gain over Cox | Under 0.005 counts as unproven |
+| `cv_won`, `shift_won` | Tests won against Cox | Out of 15 and out of 6 |
+| `cv_std` | Spread between folds | About 0.03, much larger than most gains |
+| `cv_gain`, `cv_low`, `cv_high` | Pipeline runs: gain and 95% interval | Real only if `cv_low` is above 0 |
+| `promised` | Pipeline runs: gain on the inner folds | If it is far above `cv_gain`, the search fooled itself |
+
+**Five things to try**
+1. **Sort:** open the *Runs* table and sort by `cv`, then by `shift`. Watch `tabpfn_martingale` fall below `cox`.
+2. **Show columns:** in the table, use *Columns* to show only `model`, `stage`, `cv` and `shift`.
+3. **Draw the trade-off:** *Add panel* → *Scatter plot*, x = `cv`, y = `shift`. Top right is what we want: good on both.
+4. **Group:** group the runs by `stage` or `features` to see that using all features scores lower.
+5. **Compare two runs:** tick both and look at the difference in settings and scores.
+
+**Good to know**
+- `cox, history+ecog` appears once per stage, because it is the reference each time. The scores are the same.
+- Each run holds final scores, not training curves, so W&B's line charts show a single point.
+- The dashboard has no confidence intervals for the older runs. Section 6f does. Never pick a winner by sorting alone: the top of a sorted list is partly luck.
+- **Privacy:** only settings and scores are uploaded. No patient data, code, file paths or machine names.
+- **Setup on another machine:** put your key in `/var/tmp/$USER-novartis/wandb.key` and run `chmod 600` on it. Never commit it.
 
 ### Three design decisions to be able to defend
 1. **A patient's score must not depend on who else is in the request.** The Kaggle blend ranks patients against each other, so one patient alone would always get the same score. The API gives each model's percentile within the training population and averages them, and a test checks that scoring alone and in a group agree.

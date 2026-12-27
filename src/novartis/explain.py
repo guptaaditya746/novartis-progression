@@ -7,6 +7,8 @@ They answer different questions, so they should not be expected to agree fully:
   gradients      the same idea for a neural network
   ebm            the size of the curve an interpretable model learned
 """
+from math import factorial
+
 import numpy as np
 import pandas as pd
 import xgboost as xgb
@@ -81,3 +83,21 @@ class ExplainableBoosting:
 
     def importance(self):
         return pd.Series(self.model.term_importances(), self.model.term_names_)
+
+
+def exact_shapley(values):
+    """Exact Shapley values from the result of every combination of features (or groups of features).
+
+    values[m] is the result when only the players in m are known: player j is known if bit j of m is set.
+    Each player's share is its average effect over all orders in which the players could be revealed.
+    """
+    values = np.asarray(values, float)
+    players = int(np.log2(len(values)))
+    masks = np.arange(len(values))
+    size = np.array([bin(m).count("1") for m in masks])
+    out = []
+    for j in range(players):
+        without = masks[(masks >> j) & 1 == 0]
+        share = np.array([factorial(k) * factorial(players - k - 1) for k in size[without]]) / factorial(players)
+        out.append(np.tensordot(share, values[without | (1 << j)] - values[without], axes=1))
+    return np.array(out)

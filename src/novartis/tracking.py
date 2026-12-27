@@ -1,4 +1,4 @@
-"""Log experiment summaries to a local MLflow database. Nothing leaves the machine.
+"""Log experiment summaries to a local MLflow database and an offline W&B folder. Nothing leaves the machine.
 
 Backfill from reports/: python -m novartis.tracking baseline models pretrained candidates
 Browse:                 mlflow ui --backend-store-uri sqlite:///mlflow.db
@@ -34,6 +34,43 @@ def log_stage(stage, reports=ROOT / "reports", uri=f"sqlite:///{ROOT / 'mlflow.d
             for step, (split, score) in enumerate(scores[name].items()):
                 mlflow.log_metric("shift_score" if split.startswith("test on") else "fold_score", score, step=step)
     return len(summary)
+
+
+def log_run(name, settings, metrics, tags=None, uri=f"sqlite:///{ROOT / 'mlflow.db'}", folder=ROOT / "artifacts"):
+    """Log one run to MLflow and to Weights & Biases."""
+    import mlflow
+
+    metrics = {k: float(v) for k, v in metrics.items()}
+    mlflow.set_tracking_uri(uri)
+    mlflow.set_experiment("novartis-progression")
+    with mlflow.start_run(run_name=name):
+        mlflow.set_tags(tags or {})
+        mlflow.log_params(settings)
+        mlflow.log_metrics(metrics)
+    log_wandb(name, settings, metrics, tags, folder)
+
+
+def log_wandb(name, settings, metrics, tags=None, folder=ROOT / "artifacts"):
+    """Settings and scores only: never patient data, files, code or machine details.
+
+    It writes to a local folder. Uploading is a separate, deliberate step: bash scripts/sync_wandb.sh
+    """
+    import wandb
+
+    Path(folder).mkdir(parents=True, exist_ok=True)
+    quiet = wandb.Settings(console="off", save_code=False, disable_git=True, x_disable_meta=True, x_disable_stats=True,
+                           silent=True, host="private")
+    with wandb.init(project="novartis-progression", name=name, config={**settings, **(tags or {})}, dir=folder,
+                    mode=os.environ.get("NOVARTIS_WANDB_MODE", "offline"), settings=quiet) as run:
+        run.log(metrics)
+
+
+def reports_to_wandb(stages=("baseline", "models", "pretrained", "candidates"), reports=ROOT / "reports"):
+    """One W&B run per earlier experiment, from the summary tables."""
+    for stage in stages:
+        for name, row in pd.read_csv(Path(reports) / f"{stage}_summary.csv", index_col=0).iterrows():
+            model, features = name.split(" | ")
+            log_wandb(f"{stage}: {model}, {features}", {"model": model, "features": features}, row.to_dict(), {"stage": stage})
 
 
 if __name__ == "__main__":
