@@ -335,12 +335,19 @@ Answer out loud in under 90 seconds, then write your version.
 
 ## 12. Roadmap
 
-- [x] Stage 1: data checks, features, metric, tests, first baseline
-- [x] First submission: offline Kaggle notebook, ranked inside each study (public 0.69)
-- [x] Stage 2: validation that imitates the shift (hold out whole patient groups)
-- [x] Stage 3: models, following the map in section 7
-- [x] Second submission: five-family blend + TabPFN (public 0.70)
-- [ ] Improve: tune, add features that survive shift
-- [x] Stage 4: explainability, comparing six approaches (section 8)
-- [x] Stage 5: engineering (MLflow, FastAPI, Docker, CI, drift checks), section 9
-- [ ] Mock interviews on every section
+Done: data checks, features, 13 models, shift tests, 2 submissions (public 0.70), explainability, API, Docker, CI, drift checks.
+
+### Current plan (started 27 Dec 2026)
+
+Every step ends with a result in these notes, whether it worked or not.
+
+- [ ] A. **Is the gain real?** Paired bootstrap confidence intervals for the main comparisons
+- [ ] B. **Tuning done honestly:** nested cross-validation, tuned against default settings
+- [ ] C. **Features that survive shift:** test feature groups on both random folds and shifted groups
+- [ ] D. **Domain adaptation:** weight training patients by similarity to the target group
+- [ ] E. **Blending:** equal weights against learned weights (stacking)
+- [ ] F. **Beyond the C-index:** survival curves, calibration, time-dependent AUC and Brier score
+- [ ] G. **API:** replace the over-confident percentiles with out-of-fold ones
+- [ ] H. **Interview kit:** model answers to every question, a 60-second pitch, CV bullet points
+
+Not without asking first: new Kaggle submissions.
