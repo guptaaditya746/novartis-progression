@@ -437,6 +437,34 @@ flowchart TD
   varies in training. Before a shift, check which features are nearly constant in training but not in the target.
 - **This is a diagnosis on one test, not a reason to change the submission.**
 
+### 6n. The full pipeline with Optuna and a gate (`scripts/run_pipeline.py`)
+
+One command checks the data, tunes all five families of the blend together, tests the result on unseen patients and decides if it may replace the current model.
+
+```mermaid
+flowchart LR
+    A[Check data] --> B[Optuna: 100 trials<br/>on training patients only]
+    B --> C[Test on patients<br/>the search never saw]
+    C --> D{Gate: 0.005 better<br/>and beyond luck?}
+    D -- no --> E[Keep the current model]
+    D -- yes --> F[Train on everyone<br/>and save as challenger]
+```
+
+| Tuned minus current | C-index | Gain | 95% interval |
+|---|---:|---:|---|
+| Promised by the inner folds | | +0.0053 | |
+| Random patients | 0.6430 | +0.0002 | -0.003 to +0.003 |
+| New patient types | 0.6164 | +0.0001 | -0.003 to +0.003 |
+
+![Promised and real gain](reports/figures/promised_and_real.png)
+
+- **The gate said no, on all three checks.** The current model stays.
+- **The promised gain vanished completely.** The search had 14 settings and 100 tries for each of the 21 splits, so part of what it found was luck in the inner folds.
+- **Better than the random search in 6h, which made XGBoost worse.** Likely reasons: 10 inner folds instead of 5, and a blend, where one badly tuned member matters less. We did not test which.
+- **Optuna stopped about 19 of 100 trials early** (pruning), because they started worse than the others. That saves time, not accuracy.
+- **Two searches, same answer:** settings are not what limits this model.
+- **Limit:** the tuned blend used 200 trees per forest instead of 500, for speed. That may cost it a little.
+
 ## 7. Models map
 
 **The big idea:** most algorithms cannot handle "we stopped watching this patient". Each family below solves that differently.
@@ -1085,5 +1113,6 @@ Every step ends with a result in these notes, whether it worked or not.
 - [x] I. **More PyTorch:** 64-network ensembles and an additive model give no gain (6l); Captum explanations pass most truth tests (8b)
 - [x] J. **Why trees fail on recurrent patients:** 5 training patients decide it (6m)
 - [x] K. **Explain the submitted model:** metastasis sites and prior drugs earn half of the score (8c); case study of three typical patients (8d)
+- [x] L. **End-to-end pipeline:** Optuna, gate, MLflow and W&B work; 100 trials per split gave no real gain (6n)
 
 Kaggle submissions: only when a change beats the current best on both local tests by more than noise, never to tune on the leaderboard.

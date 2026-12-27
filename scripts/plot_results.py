@@ -183,6 +183,26 @@ def blend_drivers():
     fig.savefig(REPORTS / "figures/blend_drivers.png")
 
 
+def promised_and_real():
+    """What the Optuna search promised on its inner folds, against what unseen patients gave."""
+    promised = pd.read_csv(REPORTS / "pipeline_choices.csv")["promised"].mean()
+    real = pd.read_csv(REPORTS / "pipeline.csv", index_col=0)
+    fig, ax = plt.subplots(figsize=(8, 2.9))
+    ax.plot(promised, 2, "D", color=RED, markersize=9)
+    for y, test in ((1, "cv"), (0, "shift")):
+        ax.plot([real.loc[test, "low"], real.loc[test, "high"]], [y, y], color=BLUE, linewidth=2)
+        ax.plot(real.loc[test, "gain"], y, "o", color=BLUE, markersize=9)
+    ax.axvline(0, color=INK, linewidth=1)
+    ax.axvline(0.005, color=MUTED, linewidth=1, linestyle=(0, (4, 3)))
+    ax.text(0.0051, 0.42, "needed by the gate", color=MUTED, fontsize=9)
+    ax.set_yticks([2, 1, 0], ["Promised by the search", "Real: random patients", "Real: new patient types"])
+    ax.set(xlabel="Gain in C-index over the current model", ylim=(-0.5, 2.5), xlim=(-0.004, 0.0075))
+    tidy(ax, "x")
+    fig.suptitle("Optuna promised a gain that unseen patients did not confirm", x=0.01, ha="left", fontsize=12.5)
+    fig.tight_layout()
+    fig.savefig(REPORTS / "figures/promised_and_real.png")
+
+
 def typical_cases():
     """Three typical cases from real groups: who they are, why the model scores them so, and what really happened."""
     cases = pd.read_csv(REPORTS / "typical_cases.csv", index_col=0)
@@ -254,4 +274,5 @@ if __name__ == "__main__":
     additive_curves()
     recurrent_puzzle()
     blend_drivers()
+    promised_and_real()
     typical_cases()
