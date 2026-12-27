@@ -7,8 +7,10 @@ cd "$(dirname "$0")/.."
 chmod 700 .  # the home folder is readable by others, and competition data must not be
 tools=$(mktemp -d "/var/tmp/$USER-novartis-tools.XXXXXX")
 trap 'rm -rf "$tools"' EXIT
-timeout 120 python3 -m venv "$tools/venv"
-timeout 300 "$tools/venv/bin/pip" install -q --no-cache-dir kaggle
+export UV_CACHE_DIR="$tools/uv-cache" UV_PYTHON_INSTALL_DIR="$tools/python"  # local disk, removed at the end
+curl -LsSf --max-time 120 https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="$tools" UV_NO_MODIFY_PATH=1 sh >/dev/null 2>&1
+timeout 300 "$tools/uv" venv -q --python 3.12 "$tools/venv"
+timeout 300 "$tools/uv" pip install -q --python "$tools/venv/bin/python" kaggle
 kaggle="$tools/venv/bin/kaggle"
 
 publish() {  # download and unpack on local disk, then move in under the final name, so a folder is complete or absent
