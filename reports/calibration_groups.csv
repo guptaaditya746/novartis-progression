@@ -1,0 +1,631 @@
+test,horizon,model,group,predicted,observed
+cv,1y,same chance for all,1,0.81841,0.82411
+cv,1y,same chance for all,2,0.819,0.8221
+cv,1y,same chance for all,3,0.81938,0.8206
+cv,1y,same chance for all,4,0.8202,0.81762
+cv,1y,same chance for all,5,0.82113,0.81358
+cv,1y,cox raw,1,0.68409,0.6582
+cv,1y,cox raw,2,0.7991,0.80138
+cv,1y,cox raw,3,0.84156,0.84442
+cv,1y,cox raw,4,0.86746,0.87759
+cv,1y,cox raw,5,0.90074,0.91715
+cv,1y,xgb raw,1,0.68742,0.66025
+cv,1y,xgb raw,2,0.7939,0.78168
+cv,1y,xgb raw,3,0.83774,0.84072
+cv,1y,xgb raw,4,0.86785,0.88554
+cv,1y,xgb raw,5,0.90211,0.93105
+cv,1y,cox calibrated,1,0.70028,0.66418
+cv,1y,cox calibrated,2,0.80051,0.79274
+cv,1y,cox calibrated,3,0.8398,0.84677
+cv,1y,cox calibrated,4,0.86441,0.88254
+cv,1y,cox calibrated,5,0.89604,0.91242
+cv,1y,xgb calibrated,1,0.70703,0.66168
+cv,1y,xgb calibrated,2,0.79714,0.77893
+cv,1y,xgb calibrated,3,0.83583,0.83762
+cv,1y,xgb calibrated,4,0.86291,0.89616
+cv,1y,xgb calibrated,5,0.89499,0.92473
+cv,1y,blend calibrated,1,0.7061,0.65155
+cv,1y,blend calibrated,2,0.77926,0.78561
+cv,1y,blend calibrated,3,0.83405,0.84661
+cv,1y,blend calibrated,4,0.87284,0.88282
+cv,1y,blend calibrated,5,0.90441,0.93286
+cv,2y,same chance for all,1,0.62982,0.64848
+cv,2y,same chance for all,2,0.63251,0.63518
+cv,2y,same chance for all,3,0.63343,0.63264
+cv,2y,same chance for all,4,0.63437,0.63167
+cv,2y,same chance for all,5,0.6367,0.61904
+cv,2y,cox raw,1,0.41134,0.42291
+cv,2y,cox raw,2,0.58335,0.58433
+cv,2y,cox raw,3,0.66052,0.64289
+cv,2y,cox raw,4,0.71036,0.72308
+cv,2y,cox raw,5,0.77826,0.79688
+cv,2y,xgb raw,1,0.4102,0.43537
+cv,2y,xgb raw,2,0.57166,0.56423
+cv,2y,xgb raw,3,0.65063,0.6517
+cv,2y,xgb raw,4,0.70896,0.72306
+cv,2y,xgb raw,5,0.77896,0.79618
+cv,2y,cox calibrated,1,0.43522,0.42124
+cv,2y,cox calibrated,2,0.59039,0.58274
+cv,2y,cox calibrated,3,0.66132,0.65342
+cv,2y,cox calibrated,4,0.70785,0.72143
+cv,2y,cox calibrated,5,0.7712,0.79027
+cv,2y,xgb calibrated,1,0.44567,0.43671
+cv,2y,xgb calibrated,2,0.58601,0.56713
+cv,2y,xgb calibrated,3,0.65475,0.6464
+cv,2y,xgb calibrated,4,0.706,0.72139
+cv,2y,xgb calibrated,5,0.7695,0.79916
+cv,2y,blend calibrated,1,0.4403,0.42479
+cv,2y,blend calibrated,2,0.55493,0.56478
+cv,2y,blend calibrated,3,0.65149,0.63648
+cv,2y,blend calibrated,4,0.72497,0.73234
+cv,2y,blend calibrated,5,0.78859,0.81345
+cv,3y,same chance for all,1,0.49917,0.51477
+cv,3y,same chance for all,2,0.49962,0.51309
+cv,3y,same chance for all,3,0.50168,0.50368
+cv,3y,same chance for all,4,0.50496,0.49311
+cv,3y,same chance for all,5,0.50594,0.48695
+cv,3y,cox raw,1,0.25726,0.28512
+cv,3y,cox raw,2,0.4325,0.44677
+cv,3y,cox raw,3,0.52437,0.47941
+cv,3y,cox raw,4,0.58706,0.59534
+cv,3y,cox raw,5,0.6773,0.7107
+cv,3y,xgb raw,1,0.25228,0.3012
+cv,3y,xgb raw,2,0.41628,0.40782
+cv,3y,xgb raw,3,0.5095,0.4909
+cv,3y,xgb raw,4,0.5826,0.60617
+cv,3y,xgb raw,5,0.67588,0.71106
+cv,3y,cox calibrated,1,0.28124,0.28525
+cv,3y,cox calibrated,2,0.44402,0.44744
+cv,3y,cox calibrated,3,0.52859,0.48414
+cv,3y,cox calibrated,4,0.58682,0.58849
+cv,3y,cox calibrated,5,0.67015,0.71143
+cv,3y,xgb calibrated,1,0.29208,0.29961
+cv,3y,xgb calibrated,2,0.4402,0.41082
+cv,3y,xgb calibrated,3,0.52169,0.48862
+cv,3y,xgb calibrated,4,0.58539,0.59702
+cv,3y,xgb calibrated,5,0.66848,0.72225
+cv,3y,blend calibrated,1,0.28288,0.2936
+cv,3y,blend calibrated,2,0.40426,0.40811
+cv,3y,blend calibrated,3,0.51703,0.48694
+cv,3y,blend calibrated,4,0.6094,0.57927
+cv,3y,blend calibrated,5,0.69336,0.75237
+test on age 70+,1y,same chance for all,1,0.79311,0.83663
+test on age 70+,1y,same chance for all,2,0.79311,0.86795
+test on age 70+,1y,same chance for all,3,0.79311,0.90348
+test on age 70+,1y,same chance for all,4,0.79311,0.87707
+test on age 70+,1y,same chance for all,5,0.79311,0.83118
+test on age 70+,1y,cox raw,1,0.66661,0.72995
+test on age 70+,1y,cox raw,2,0.78289,0.84012
+test on age 70+,1y,cox raw,3,0.82413,0.89285
+test on age 70+,1y,cox raw,4,0.85238,0.91382
+test on age 70+,1y,cox raw,5,0.89019,0.93982
+test on age 70+,1y,xgb raw,1,0.66948,0.7399
+test on age 70+,1y,xgb raw,2,0.77388,0.81213
+test on age 70+,1y,xgb raw,3,0.8162,0.86823
+test on age 70+,1y,xgb raw,4,0.85267,0.93654
+test on age 70+,1y,xgb raw,5,0.88913,0.9533
+test on age 70+,1y,cox calibrated,1,0.69113,0.72995
+test on age 70+,1y,cox calibrated,2,0.78474,0.84012
+test on age 70+,1y,cox calibrated,3,0.8198,0.89285
+test on age 70+,1y,cox calibrated,4,0.84452,0.91382
+test on age 70+,1y,cox calibrated,5,0.87382,0.93982
+test on age 70+,1y,xgb calibrated,1,0.70018,0.7399
+test on age 70+,1y,xgb calibrated,2,0.78013,0.81213
+test on age 70+,1y,xgb calibrated,3,0.81449,0.86823
+test on age 70+,1y,xgb calibrated,4,0.84518,0.93654
+test on age 70+,1y,xgb calibrated,5,0.87665,0.9533
+test on age 70+,1y,blend calibrated,1,0.69717,0.69079
+test on age 70+,1y,blend calibrated,2,0.7697,0.86457
+test on age 70+,1y,blend calibrated,3,0.81838,0.87902
+test on age 70+,1y,blend calibrated,4,0.8527,0.92694
+test on age 70+,1y,blend calibrated,5,0.88059,0.95186
+test on age under 70,1y,same chance for all,1,0.86372,0.80967
+test on age under 70,1y,same chance for all,2,0.86372,0.81177
+test on age under 70,1y,same chance for all,3,0.86372,0.77216
+test on age under 70,1y,same chance for all,4,0.86372,0.80723
+test on age under 70,1y,same chance for all,5,0.86372,0.76396
+test on age under 70,1y,cox raw,1,0.67621,0.69404
+test on age under 70,1y,cox raw,2,0.8313,0.72082
+test on age under 70,1y,cox raw,3,0.88347,0.81655
+test on age under 70,1y,cox raw,4,0.91291,0.86937
+test on age under 70,1y,cox raw,5,0.94414,0.86288
+test on age under 70,1y,xgb raw,1,0.72764,0.67049
+test on age under 70,1y,xgb raw,2,0.83168,0.74552
+test on age under 70,1y,xgb raw,3,0.87482,0.81655
+test on age under 70,1y,xgb raw,4,0.90413,0.86567
+test on age under 70,1y,xgb raw,5,0.93141,0.86658
+test on age under 70,1y,cox calibrated,1,0.7225,0.69404
+test on age under 70,1y,cox calibrated,2,0.83348,0.72082
+test on age under 70,1y,cox calibrated,3,0.87683,0.81655
+test on age under 70,1y,cox calibrated,4,0.90283,0.86937
+test on age under 70,1y,cox calibrated,5,0.93205,0.86288
+test on age under 70,1y,xgb calibrated,1,0.74346,0.67049
+test on age under 70,1y,xgb calibrated,2,0.83352,0.74552
+test on age under 70,1y,xgb calibrated,3,0.87461,0.81655
+test on age under 70,1y,xgb calibrated,4,0.90285,0.86567
+test on age under 70,1y,xgb calibrated,5,0.9293,0.86658
+test on age under 70,1y,blend calibrated,1,0.74583,0.65438
+test on age under 70,1y,blend calibrated,2,0.81476,0.75225
+test on age under 70,1y,blend calibrated,3,0.86983,0.82539
+test on age under 70,1y,blend calibrated,4,0.90927,0.87452
+test on age under 70,1y,blend calibrated,5,0.93689,0.85701
+test on de novo,1y,same chance for all,1,0.80943,0.89117
+test on de novo,1y,same chance for all,2,0.80943,0.8683
+test on de novo,1y,same chance for all,3,0.80943,0.81943
+test on de novo,1y,same chance for all,4,0.80943,0.83767
+test on de novo,1y,same chance for all,5,0.80943,0.78321
+test on de novo,1y,cox raw,1,0.70233,0.74214
+test on de novo,1y,cox raw,2,0.80059,0.82734
+test on de novo,1y,cox raw,3,0.83738,0.89247
+test on de novo,1y,cox raw,4,0.85722,0.82489
+test on de novo,1y,cox raw,5,0.88883,0.91427
+test on de novo,1y,xgb raw,1,0.78487,0.76442
+test on de novo,1y,xgb raw,2,0.84416,0.80311
+test on de novo,1y,xgb raw,3,0.8657,0.82406
+test on de novo,1y,xgb raw,4,0.8803,0.89146
+test on de novo,1y,xgb raw,5,0.89909,0.91484
+test on de novo,1y,cox calibrated,1,0.71386,0.74214
+test on de novo,1y,cox calibrated,2,0.79961,0.82734
+test on de novo,1y,cox calibrated,3,0.83394,0.89247
+test on de novo,1y,cox calibrated,4,0.8527,0.82489
+test on de novo,1y,cox calibrated,5,0.88311,0.91427
+test on de novo,1y,xgb calibrated,1,0.78585,0.76442
+test on de novo,1y,xgb calibrated,2,0.84214,0.80311
+test on de novo,1y,xgb calibrated,3,0.86286,0.82406
+test on de novo,1y,xgb calibrated,4,0.87701,0.89146
+test on de novo,1y,xgb calibrated,5,0.89536,0.91484
+test on de novo,1y,blend calibrated,1,0.74727,0.75316
+test on de novo,1y,blend calibrated,2,0.81904,0.82925
+test on de novo,1y,blend calibrated,3,0.85414,0.82253
+test on de novo,1y,blend calibrated,4,0.87354,0.88028
+test on de novo,1y,blend calibrated,5,0.89829,0.91413
+test on recurrent,1y,same chance for all,1,0.83951,0.77954
+test on recurrent,1y,same chance for all,2,0.83951,0.82745
+test on recurrent,1y,same chance for all,3,0.83951,0.80604
+test on recurrent,1y,same chance for all,4,0.83951,0.8276
+test on recurrent,1y,same chance for all,5,0.83951,0.80567
+test on recurrent,1y,cox raw,1,0.50004,0.72094
+test on recurrent,1y,cox raw,2,0.78008,0.73284
+test on recurrent,1y,cox raw,3,0.8725,0.80702
+test on recurrent,1y,cox raw,4,0.91053,0.89027
+test on recurrent,1y,cox raw,5,0.9405,0.89829
+test on recurrent,1y,xgb raw,1,0.80323,0.74667
+test on recurrent,1y,xgb raw,2,0.85535,0.79084
+test on recurrent,1y,xgb raw,3,0.88025,0.8083
+test on recurrent,1y,xgb raw,4,0.89956,0.83282
+test on recurrent,1y,xgb raw,5,0.92338,0.86767
+test on recurrent,1y,cox calibrated,1,0.75447,0.72094
+test on recurrent,1y,cox calibrated,2,0.81536,0.73284
+test on recurrent,1y,cox calibrated,3,0.85329,0.80702
+test on recurrent,1y,cox calibrated,4,0.87361,0.89027
+test on recurrent,1y,cox calibrated,5,0.88888,0.89829
+test on recurrent,1y,xgb calibrated,1,0.82536,0.74667
+test on recurrent,1y,xgb calibrated,2,0.84585,0.79084
+test on recurrent,1y,xgb calibrated,3,0.85729,0.8083
+test on recurrent,1y,xgb calibrated,4,0.86711,0.83282
+test on recurrent,1y,xgb calibrated,5,0.88078,0.86767
+test on recurrent,1y,blend calibrated,1,0.81526,0.68302
+test on recurrent,1y,blend calibrated,2,0.84143,0.77784
+test on recurrent,1y,blend calibrated,3,0.85788,0.84606
+test on recurrent,1y,blend calibrated,4,0.87097,0.8181
+test on recurrent,1y,blend calibrated,5,0.88077,0.92125
+test on ECOG 0,1y,same chance for all,1,0.7856,0.87171
+test on ECOG 0,1y,same chance for all,2,0.7856,0.86609
+test on ECOG 0,1y,same chance for all,3,0.7856,0.82497
+test on ECOG 0,1y,same chance for all,4,0.7856,0.87606
+test on ECOG 0,1y,same chance for all,5,0.7856,0.84542
+test on ECOG 0,1y,cox raw,1,0.60469,0.6792
+test on ECOG 0,1y,cox raw,2,0.74653,0.84765
+test on ECOG 0,1y,cox raw,3,0.79729,0.90628
+test on ECOG 0,1y,cox raw,4,0.82937,0.89076
+test on ECOG 0,1y,cox raw,5,0.87475,0.96842
+test on ECOG 0,1y,xgb raw,1,0.58495,0.73273
+test on ECOG 0,1y,xgb raw,2,0.71958,0.81873
+test on ECOG 0,1y,xgb raw,3,0.77765,0.87685
+test on ECOG 0,1y,xgb raw,4,0.82165,0.88972
+test on ECOG 0,1y,xgb raw,5,0.86887,0.9697
+test on ECOG 0,1y,cox calibrated,1,0.6577,0.6792
+test on ECOG 0,1y,cox calibrated,2,0.75438,0.84765
+test on ECOG 0,1y,cox calibrated,3,0.79158,0.90628
+test on ECOG 0,1y,cox calibrated,4,0.81625,0.89076
+test on ECOG 0,1y,cox calibrated,5,0.85131,0.96842
+test on ECOG 0,1y,xgb calibrated,1,0.64612,0.73273
+test on ECOG 0,1y,xgb calibrated,2,0.73578,0.81873
+test on ECOG 0,1y,xgb calibrated,3,0.78041,0.87685
+test on ECOG 0,1y,xgb calibrated,4,0.81561,0.88972
+test on ECOG 0,1y,xgb calibrated,5,0.85533,0.9697
+test on ECOG 0,1y,blend calibrated,1,0.66396,0.6875
+test on ECOG 0,1y,blend calibrated,2,0.71938,0.83649
+test on ECOG 0,1y,blend calibrated,3,0.77141,0.89637
+test on ECOG 0,1y,blend calibrated,4,0.81806,0.93157
+test on ECOG 0,1y,blend calibrated,5,0.86391,0.93767
+test on ECOG 1+,1y,same chance for all,1,0.84395,0.72006
+test on ECOG 1+,1y,same chance for all,2,0.84395,0.84186
+test on ECOG 1+,1y,same chance for all,3,0.84395,0.81465
+test on ECOG 1+,1y,same chance for all,4,0.84395,0.79546
+test on ECOG 1+,1y,same chance for all,5,0.84395,0.76718
+test on ECOG 1+,1y,cox raw,1,0.72289,0.65494
+test on ECOG 1+,1y,cox raw,2,0.82617,0.70397
+test on ECOG 1+,1y,cox raw,3,0.86456,0.89475
+test on ECOG 1+,1y,cox raw,4,0.88806,0.83395
+test on ECOG 1+,1y,cox raw,5,0.91433,0.84046
+test on ECOG 1+,1y,xgb raw,1,0.70747,0.64062
+test on ECOG 1+,1y,xgb raw,2,0.80318,0.76521
+test on ECOG 1+,1y,xgb raw,3,0.84997,0.78334
+test on ECOG 1+,1y,xgb raw,4,0.87836,0.85205
+test on ECOG 1+,1y,xgb raw,5,0.90945,0.88711
+test on ECOG 1+,1y,cox calibrated,1,0.76291,0.65494
+test on ECOG 1+,1y,cox calibrated,2,0.8295,0.70397
+test on ECOG 1+,1y,cox calibrated,3,0.85709,0.89475
+test on ECOG 1+,1y,cox calibrated,4,0.87506,0.83395
+test on ECOG 1+,1y,cox calibrated,5,0.89682,0.84046
+test on ECOG 1+,1y,xgb calibrated,1,0.72761,0.64062
+test on ECOG 1+,1y,xgb calibrated,2,0.807,0.76521
+test on ECOG 1+,1y,xgb calibrated,3,0.84836,0.78334
+test on ECOG 1+,1y,xgb calibrated,4,0.87411,0.85205
+test on ECOG 1+,1y,xgb calibrated,5,0.90304,0.88711
+test on ECOG 1+,1y,blend calibrated,1,0.74615,0.61186
+test on ECOG 1+,1y,blend calibrated,2,0.80413,0.7652
+test on ECOG 1+,1y,blend calibrated,3,0.85161,0.8156
+test on ECOG 1+,1y,blend calibrated,4,0.88351,0.85063
+test on ECOG 1+,1y,blend calibrated,5,0.91187,0.8877
+test on age 70+,2y,same chance for all,1,0.59006,0.67327
+test on age 70+,2y,same chance for all,2,0.59006,0.77487
+test on age 70+,2y,same chance for all,3,0.59006,0.73245
+test on age 70+,2y,same chance for all,4,0.59006,0.7554
+test on age 70+,2y,same chance for all,5,0.59006,0.59199
+test on age 70+,2y,cox raw,1,0.38923,0.47952
+test on age 70+,2y,cox raw,2,0.55949,0.69621
+test on age 70+,2y,cox raw,3,0.63165,0.76144
+test on age 70+,2y,cox raw,4,0.68431,0.77264
+test on age 70+,2y,cox raw,5,0.75971,0.82073
+test on age 70+,2y,xgb raw,1,0.38754,0.53889
+test on age 70+,2y,xgb raw,2,0.53937,0.64919
+test on age 70+,2y,xgb raw,3,0.61307,0.72274
+test on age 70+,2y,xgb raw,4,0.68119,0.80478
+test on age 70+,2y,xgb raw,5,0.75367,0.80534
+test on age 70+,2y,cox calibrated,1,0.42625,0.47952
+test on age 70+,2y,cox calibrated,2,0.5681,0.69621
+test on age 70+,2y,cox calibrated,3,0.62886,0.76144
+test on age 70+,2y,cox calibrated,4,0.67405,0.77264
+test on age 70+,2y,cox calibrated,5,0.73014,0.82073
+test on age 70+,2y,xgb calibrated,1,0.44005,0.53889
+test on age 70+,2y,xgb calibrated,2,0.5613,0.64919
+test on age 70+,2y,xgb calibrated,3,0.62045,0.72274
+test on age 70+,2y,xgb calibrated,4,0.67621,0.80478
+test on age 70+,2y,xgb calibrated,5,0.73634,0.80534
+test on age 70+,2y,blend calibrated,1,0.43249,0.47994
+test on age 70+,2y,blend calibrated,2,0.54386,0.72998
+test on age 70+,2y,blend calibrated,3,0.62702,0.70462
+test on age 70+,2y,blend calibrated,4,0.6899,0.83074
+test on age 70+,2y,blend calibrated,5,0.74359,0.78416
+test on age under 70,2y,same chance for all,1,0.70616,0.56594
+test on age under 70,2y,same chance for all,2,0.70616,0.64208
+test on age under 70,2y,same chance for all,3,0.70616,0.5351
+test on age under 70,2y,same chance for all,4,0.70616,0.57946
+test on age under 70,2y,same chance for all,5,0.70616,0.62339
+test on age under 70,2y,cox raw,1,0.39702,0.43572
+test on age under 70,2y,cox raw,2,0.62818,0.50752
+test on age under 70,2y,cox raw,3,0.73177,0.56834
+test on age under 70,2y,cox raw,4,0.79477,0.73109
+test on age under 70,2y,cox raw,5,0.86527,0.70541
+test on age under 70,2y,xgb raw,1,0.45907,0.40607
+test on age under 70,2y,xgb raw,2,0.63103,0.57289
+test on age under 70,2y,xgb raw,3,0.7158,0.56693
+test on age under 70,2y,xgb raw,4,0.7772,0.69629
+test on age under 70,2y,xgb raw,5,0.83729,0.7077
+test on age under 70,2y,cox calibrated,1,0.46073,0.43572
+test on age under 70,2y,cox calibrated,2,0.64201,0.50752
+test on age under 70,2y,cox calibrated,3,0.72608,0.56834
+test on age under 70,2y,cox calibrated,4,0.77961,0.73109
+test on age under 70,2y,cox calibrated,5,0.84264,0.70541
+test on age under 70,2y,xgb calibrated,1,0.49063,0.40607
+test on age under 70,2y,xgb calibrated,2,0.64336,0.57289
+test on age under 70,2y,xgb calibrated,3,0.72273,0.56693
+test on age under 70,2y,xgb calibrated,4,0.78053,0.69629
+test on age under 70,2y,xgb calibrated,5,0.8372,0.7077
+test on age under 70,2y,blend calibrated,1,0.49079,0.41182
+test on age under 70,2y,blend calibrated,2,0.60833,0.53269
+test on age under 70,2y,blend calibrated,3,0.71279,0.58141
+test on age under 70,2y,blend calibrated,4,0.79374,0.70496
+test on age under 70,2y,blend calibrated,5,0.85354,0.72017
+test on de novo,2y,same chance for all,1,0.60567,0.72574
+test on de novo,2y,same chance for all,2,0.60567,0.75735
+test on de novo,2y,same chance for all,3,0.60567,0.64043
+test on de novo,2y,same chance for all,4,0.60567,0.74388
+test on de novo,2y,same chance for all,5,0.60567,0.56624
+test on de novo,2y,cox raw,1,0.41988,0.51965
+test on de novo,2y,cox raw,2,0.57022,0.71145
+test on de novo,2y,cox raw,3,0.63851,0.68235
+test on de novo,2y,cox raw,4,0.67742,0.71793
+test on de novo,2y,cox raw,5,0.74279,0.81943
+test on de novo,2y,xgb raw,1,0.5409,0.54933
+test on de novo,2y,xgb raw,2,0.64932,0.65876
+test on de novo,2y,xgb raw,3,0.69232,0.67599
+test on de novo,2y,xgb raw,4,0.72248,0.74727
+test on de novo,2y,xgb raw,5,0.76255,0.80837
+test on de novo,2y,cox calibrated,1,0.43924,0.51965
+test on de novo,2y,cox calibrated,2,0.57495,0.71145
+test on de novo,2y,cox calibrated,3,0.63781,0.68235
+test on de novo,2y,cox calibrated,4,0.67392,0.71793
+test on de novo,2y,cox calibrated,5,0.7354,0.81943
+test on de novo,2y,xgb calibrated,1,0.55234,0.54933
+test on de novo,2y,xgb calibrated,2,0.65385,0.65876
+test on de novo,2y,xgb calibrated,3,0.69429,0.67599
+test on de novo,2y,xgb calibrated,4,0.72278,0.74727
+test on de novo,2y,xgb calibrated,5,0.76087,0.80837
+test on de novo,2y,blend calibrated,1,0.48808,0.5565
+test on de novo,2y,blend calibrated,2,0.61053,0.66066
+test on de novo,2y,blend calibrated,3,0.67706,0.6697
+test on de novo,2y,blend calibrated,4,0.71575,0.75182
+test on de novo,2y,blend calibrated,5,0.76708,0.80494
+test on recurrent,2y,same chance for all,1,0.68775,0.54113
+test on recurrent,2y,same chance for all,2,0.68775,0.6612
+test on recurrent,2y,same chance for all,3,0.68775,0.59479
+test on recurrent,2y,same chance for all,4,0.68775,0.60069
+test on recurrent,2y,same chance for all,5,0.68775,0.63176
+test on recurrent,2y,cox raw,1,0.23459,0.49592
+test on recurrent,2y,cox raw,2,0.58163,0.53001
+test on recurrent,2y,cox raw,3,0.7406,0.56783
+test on recurrent,2y,cox raw,4,0.81349,0.67832
+test on recurrent,2y,cox raw,5,0.87373,0.76329
+test on recurrent,2y,xgb raw,1,0.61845,0.55879
+test on recurrent,2y,xgb raw,2,0.70882,0.60174
+test on recurrent,2y,xgb raw,3,0.75503,0.59362
+test on recurrent,2y,xgb raw,4,0.79198,0.62059
+test on recurrent,2y,xgb raw,5,0.83902,0.65525
+test on recurrent,2y,cox calibrated,1,0.54597,0.49592
+test on recurrent,2y,cox calibrated,2,0.64535,0.53001
+test on recurrent,2y,cox calibrated,3,0.7112,0.56783
+test on recurrent,2y,cox calibrated,4,0.74806,0.67832
+test on recurrent,2y,cox calibrated,5,0.77641,0.76329
+test on recurrent,2y,xgb calibrated,1,0.66342,0.55879
+test on recurrent,2y,xgb calibrated,2,0.699,0.60174
+test on recurrent,2y,xgb calibrated,3,0.71938,0.59362
+test on recurrent,2y,xgb calibrated,4,0.73711,0.62059
+test on recurrent,2y,xgb calibrated,5,0.76222,0.65525
+test on recurrent,2y,blend calibrated,1,0.6454,0.4807
+test on recurrent,2y,blend calibrated,2,0.69052,0.5733
+test on recurrent,2y,blend calibrated,3,0.7198,0.62094
+test on recurrent,2y,blend calibrated,4,0.74355,0.61387
+test on recurrent,2y,blend calibrated,5,0.7616,0.73822
+test on ECOG 0,2y,same chance for all,1,0.61282,0.56015
+test on ECOG 0,2y,same chance for all,2,0.61282,0.71439
+test on ECOG 0,2y,same chance for all,3,0.61282,0.64651
+test on ECOG 0,2y,same chance for all,4,0.61282,0.68169
+test on ECOG 0,2y,same chance for all,5,0.61282,0.66942
+test on ECOG 0,2y,cox raw,1,0.35152,0.46609
+test on ECOG 0,2y,cox raw,2,0.53477,0.56939
+test on ECOG 0,2y,cox raw,3,0.61538,0.69086
+test on ECOG 0,2y,cox raw,4,0.66966,0.72723
+test on ECOG 0,2y,cox raw,5,0.75137,0.83628
+test on ECOG 0,2y,xgb raw,1,0.32135,0.46322
+test on ECOG 0,2y,xgb raw,2,0.49142,0.56912
+test on ECOG 0,2y,xgb raw,3,0.58062,0.6796
+test on ECOG 0,2y,xgb raw,4,0.65397,0.74289
+test on ECOG 0,2y,xgb raw,5,0.73812,0.83001
+test on ECOG 0,2y,cox calibrated,1,0.42266,0.46609
+test on ECOG 0,2y,cox calibrated,2,0.55633,0.56939
+test on ECOG 0,2y,cox calibrated,3,0.61479,0.69086
+test on ECOG 0,2y,cox calibrated,4,0.65535,0.72723
+test on ECOG 0,2y,cox calibrated,5,0.71557,0.83628
+test on ECOG 0,2y,xgb calibrated,1,0.4042,0.46322
+test on ECOG 0,2y,xgb calibrated,2,0.52804,0.56912
+test on ECOG 0,2y,xgb calibrated,3,0.59666,0.6796
+test on ECOG 0,2y,xgb calibrated,4,0.6541,0.74289
+test on ECOG 0,2y,xgb calibrated,5,0.7223,0.83001
+test on ECOG 0,2y,blend calibrated,1,0.42663,0.45056
+test on ECOG 0,2y,blend calibrated,2,0.50403,0.56023
+test on ECOG 0,2y,blend calibrated,3,0.58284,0.66685
+test on ECOG 0,2y,blend calibrated,4,0.65853,0.78825
+test on ECOG 0,2y,blend calibrated,5,0.73768,0.82561
+test on ECOG 1+,2y,same chance for all,1,0.65141,0.56263
+test on ECOG 1+,2y,same chance for all,2,0.65141,0.72698
+test on ECOG 1+,2y,same chance for all,3,0.65141,0.58551
+test on ECOG 1+,2y,same chance for all,4,0.65141,0.61312
+test on ECOG 1+,2y,same chance for all,5,0.65141,0.55575
+test on ECOG 1+,2y,cox raw,1,0.42997,0.40004
+test on ECOG 1+,2y,cox raw,2,0.60242,0.49655
+test on ECOG 1+,2y,cox raw,3,0.67937,0.71496
+test on ECOG 1+,2y,cox raw,4,0.72949,0.72044
+test on ECOG 1+,2y,cox raw,5,0.78868,0.69556
+test on ECOG 1+,2y,xgb raw,1,0.40201,0.44918
+test on ECOG 1+,2y,xgb raw,2,0.55583,0.56701
+test on ECOG 1+,2y,xgb raw,3,0.64658,0.55911
+test on ECOG 1+,2y,xgb raw,4,0.70611,0.71859
+test on ECOG 1+,2y,xgb raw,5,0.77548,0.73755
+test on ECOG 1+,2y,cox calibrated,1,0.49976,0.40004
+test on ECOG 1+,2y,cox calibrated,2,0.61716,0.49655
+test on ECOG 1+,2y,cox calibrated,3,0.67146,0.71496
+test on ECOG 1+,2y,cox calibrated,4,0.70839,0.72044
+test on ECOG 1+,2y,cox calibrated,5,0.75511,0.69556
+test on ECOG 1+,2y,xgb calibrated,1,0.44071,0.44918
+test on ECOG 1+,2y,xgb calibrated,2,0.57259,0.56701
+test on ECOG 1+,2y,xgb calibrated,3,0.65185,0.55911
+test on ECOG 1+,2y,xgb calibrated,4,0.70456,0.71859
+test on ECOG 1+,2y,xgb calibrated,5,0.76711,0.73755
+test on ECOG 1+,2y,blend calibrated,1,0.46822,0.39239
+test on ECOG 1+,2y,blend calibrated,2,0.56841,0.55198
+test on ECOG 1+,2y,blend calibrated,3,0.6593,0.6189
+test on ECOG 1+,2y,blend calibrated,4,0.72519,0.71714
+test on ECOG 1+,2y,blend calibrated,5,0.78719,0.75294
+test on age 70+,3y,same chance for all,1,0.45751,0.59707
+test on age 70+,3y,same chance for all,2,0.45751,0.63714
+test on age 70+,3y,same chance for all,3,0.45751,0.58504
+test on age 70+,3y,same chance for all,4,0.45751,0.57115
+test on age 70+,3y,same chance for all,5,0.45751,0.50584
+test on age 70+,3y,cox raw,1,0.24041,0.35644
+test on age 70+,3y,cox raw,2,0.41037,0.53608
+test on age 70+,3y,cox raw,3,0.49395,0.61324
+test on age 70+,3y,cox raw,4,0.55859,0.65157
+test on age 70+,3y,cox raw,5,0.65721,0.74561
+test on age 70+,3y,xgb raw,1,0.23589,0.38743
+test on age 70+,3y,xgb raw,2,0.38451,0.46816
+test on age 70+,3y,xgb raw,3,0.46874,0.5804
+test on age 70+,3y,xgb raw,4,0.55185,0.7092
+test on age 70+,3y,xgb raw,5,0.64565,0.73535
+test on age 70+,3y,cox calibrated,1,0.278,0.35644
+test on age 70+,3y,cox calibrated,2,0.42467,0.53608
+test on age 70+,3y,cox calibrated,3,0.4951,0.61324
+test on age 70+,3y,cox calibrated,4,0.55003,0.65157
+test on age 70+,3y,cox calibrated,5,0.62115,0.74561
+test on age 70+,3y,xgb calibrated,1,0.29282,0.38743
+test on age 70+,3y,xgb calibrated,2,0.41845,0.46816
+test on age 70+,3y,xgb calibrated,3,0.48667,0.5804
+test on age 70+,3y,xgb calibrated,4,0.55418,0.7092
+test on age 70+,3y,xgb calibrated,5,0.63031,0.73535
+test on age 70+,3y,blend calibrated,1,0.2825,0.36064
+test on age 70+,3y,blend calibrated,2,0.39866,0.55554
+test on age 70+,3y,blend calibrated,3,0.49393,0.51506
+test on age 70+,3y,blend calibrated,4,0.57059,0.7214
+test on age 70+,3y,blend calibrated,5,0.63901,0.73853
+test on age under 70,3y,same chance for all,1,0.57942,0.44211
+test on age under 70,3y,same chance for all,2,0.57942,0.50303
+test on age under 70,3y,same chance for all,3,0.57942,0.38982
+test on age under 70,3y,same chance for all,4,0.57942,0.4322
+test on age under 70,3y,same chance for all,5,0.57942,0.51646
+test on age under 70,3y,cox raw,1,0.23185,0.33268
+test on age under 70,3y,cox raw,2,0.46468,0.39423
+test on age under 70,3y,cox raw,3,0.59706,0.41115
+test on age under 70,3y,cox raw,4,0.68426,0.54983
+test on age under 70,3y,cox raw,5,0.78768,0.60093
+test on age under 70,3y,xgb raw,1,0.28368,0.3107
+test on age under 70,3y,xgb raw,2,0.46835,0.40844
+test on age under 70,3y,xgb raw,3,0.57618,0.43139
+test on age under 70,3y,xgb raw,4,0.65982,0.54279
+test on age under 70,3y,xgb raw,5,0.74623,0.5932
+test on age under 70,3y,cox calibrated,1,0.2938,0.33268
+test on age under 70,3y,cox calibrated,2,0.4899,0.39423
+test on age under 70,3y,cox calibrated,3,0.59693,0.41115
+test on age under 70,3y,cox calibrated,4,0.66943,0.54983
+test on age under 70,3y,cox calibrated,5,0.75902,0.60093
+test on age under 70,3y,xgb calibrated,1,0.32218,0.3107
+test on age under 70,3y,xgb calibrated,2,0.49295,0.40844
+test on age under 70,3y,xgb calibrated,3,0.59384,0.43139
+test on age under 70,3y,xgb calibrated,4,0.6718,0.54279
+test on age under 70,3y,xgb calibrated,5,0.75192,0.5932
+test on age under 70,3y,blend calibrated,1,0.31842,0.28797
+test on age under 70,3y,blend calibrated,2,0.44981,0.41552
+test on age under 70,3y,blend calibrated,3,0.58011,0.44745
+test on age under 70,3y,blend calibrated,4,0.68956,0.51283
+test on age under 70,3y,blend calibrated,5,0.775,0.62002
+test on de novo,3y,same chance for all,1,0.48386,0.53113
+test on de novo,3y,same chance for all,2,0.48386,0.61583
+test on de novo,3y,same chance for all,3,0.48386,0.48125
+test on de novo,3y,same chance for all,4,0.48386,0.61046
+test on de novo,3y,same chance for all,5,0.48386,0.4454
+test on de novo,3y,cox raw,1,0.27648,0.33907
+test on de novo,3y,cox raw,2,0.42944,0.60279
+test on de novo,3y,cox raw,3,0.50889,0.53151
+test on de novo,3y,cox raw,4,0.55628,0.55228
+test on de novo,3y,cox raw,5,0.63955,0.67603
+test on de novo,3y,xgb raw,1,0.39567,0.38012
+test on de novo,3y,xgb raw,2,0.51995,0.46267
+test on de novo,3y,xgb raw,3,0.57289,0.59877
+test on de novo,3y,xgb raw,4,0.61111,0.57161
+test on de novo,3y,xgb raw,5,0.6633,0.68391
+test on de novo,3y,cox calibrated,1,0.2973,0.33907
+test on de novo,3y,cox calibrated,2,0.43873,0.60279
+test on de novo,3y,cox calibrated,3,0.51182,0.53151
+test on de novo,3y,cox calibrated,4,0.55555,0.55228
+test on de novo,3y,cox calibrated,5,0.63313,0.67603
+test on de novo,3y,xgb calibrated,1,0.41504,0.38012
+test on de novo,3y,xgb calibrated,2,0.53183,0.46267
+test on de novo,3y,xgb calibrated,3,0.58137,0.59877
+test on de novo,3y,xgb calibrated,4,0.61718,0.57161
+test on de novo,3y,xgb calibrated,5,0.66624,0.68391
+test on de novo,3y,blend calibrated,1,0.34566,0.38998
+test on de novo,3y,blend calibrated,2,0.48042,0.49602
+test on de novo,3y,blend calibrated,3,0.56004,0.53762
+test on de novo,3y,blend calibrated,4,0.60827,0.60439
+test on de novo,3y,blend calibrated,5,0.67436,0.67386
+test on recurrent,3y,same chance for all,1,0.5382,0.46951
+test on recurrent,3y,same chance for all,2,0.5382,0.54402
+test on recurrent,3y,same chance for all,3,0.5382,0.4464
+test on recurrent,3y,same chance for all,4,0.5382,0.42219
+test on recurrent,3y,same chance for all,5,0.5382,0.5399
+test on recurrent,3y,cox raw,1,0.0936,0.32819
+test on recurrent,3y,cox raw,2,0.39897,0.41951
+test on recurrent,3y,cox raw,3,0.59752,0.41778
+test on recurrent,3y,cox raw,4,0.70178,0.58642
+test on recurrent,3y,cox raw,5,0.79348,0.67274
+test on recurrent,3y,xgb raw,1,0.44077,0.37868
+test on recurrent,3y,xgb raw,2,0.55446,0.45556
+test on recurrent,3y,xgb raw,3,0.61779,0.46688
+test on recurrent,3y,xgb raw,4,0.67046,0.53074
+test on recurrent,3y,xgb raw,5,0.74033,0.5723
+test on recurrent,3y,cox calibrated,1,0.36468,0.32819
+test on recurrent,3y,cox calibrated,2,0.48241,0.41951
+test on recurrent,3y,cox calibrated,3,0.5666,0.41778
+test on recurrent,3y,cox calibrated,4,0.61639,0.58642
+test on recurrent,3y,cox calibrated,5,0.65579,0.67274
+test on recurrent,3y,xgb calibrated,1,0.50607,0.37868
+test on recurrent,3y,xgb calibrated,2,0.55171,0.45556
+test on recurrent,3y,xgb calibrated,3,0.57867,0.46688
+test on recurrent,3y,xgb calibrated,4,0.60255,0.53074
+test on recurrent,3y,xgb calibrated,5,0.63706,0.5723
+test on recurrent,3y,blend calibrated,1,0.48237,0.34573
+test on recurrent,3y,blend calibrated,2,0.53962,0.34901
+test on recurrent,3y,blend calibrated,3,0.57827,0.53119
+test on recurrent,3y,blend calibrated,4,0.61039,0.52244
+test on recurrent,3y,blend calibrated,5,0.63525,0.66649
+test on ECOG 0,3y,same chance for all,1,0.44128,0.4924
+test on ECOG 0,3y,same chance for all,2,0.44128,0.58877
+test on ECOG 0,3y,same chance for all,3,0.44128,0.54543
+test on ECOG 0,3y,same chance for all,4,0.44128,0.5736
+test on ECOG 0,3y,same chance for all,5,0.44128,0.61465
+test on ECOG 0,3y,cox raw,1,0.1705,0.37827
+test on ECOG 0,3y,cox raw,2,0.33587,0.42973
+test on ECOG 0,3y,cox raw,3,0.42855,0.5952
+test on ECOG 0,3y,cox raw,4,0.49665,0.65522
+test on ECOG 0,3y,cox raw,5,0.60865,0.77512
+test on ECOG 0,3y,xgb raw,1,0.14218,0.4206
+test on ECOG 0,3y,xgb raw,2,0.28747,0.42249
+test on ECOG 0,3y,xgb raw,3,0.38453,0.59311
+test on ECOG 0,3y,xgb raw,4,0.47397,0.63517
+test on ECOG 0,3y,xgb raw,5,0.58669,0.76079
+test on ECOG 0,3y,cox calibrated,1,0.23559,0.37827
+test on ECOG 0,3y,cox calibrated,2,0.36853,0.42973
+test on ECOG 0,3y,cox calibrated,3,0.43666,0.5952
+test on ECOG 0,3y,cox calibrated,4,0.48685,0.65522
+test on ECOG 0,3y,cox calibrated,5,0.566,0.77512
+test on ECOG 0,3y,xgb calibrated,1,0.21742,0.4206
+test on ECOG 0,3y,xgb calibrated,2,0.33938,0.42249
+test on ECOG 0,3y,xgb calibrated,3,0.41699,0.59311
+test on ECOG 0,3y,xgb calibrated,4,0.48724,0.63517
+test on ECOG 0,3y,xgb calibrated,5,0.57658,0.76079
+test on ECOG 0,3y,blend calibrated,1,0.23569,0.38442
+test on ECOG 0,3y,blend calibrated,2,0.3127,0.43339
+test on ECOG 0,3y,blend calibrated,3,0.40016,0.53041
+test on ECOG 0,3y,blend calibrated,4,0.49223,0.71575
+test on ECOG 0,3y,blend calibrated,5,0.59684,0.77657
+test on ECOG 1+,3y,same chance for all,1,0.54442,0.40884
+test on ECOG 1+,3y,same chance for all,2,0.54442,0.59277
+test on ECOG 1+,3y,same chance for all,3,0.54442,0.3679
+test on ECOG 1+,3y,same chance for all,4,0.54442,0.38354
+test on ECOG 1+,3y,same chance for all,5,0.54442,0.44758
+test on ECOG 1+,3y,cox raw,1,0.29634,0.23864
+test on ECOG 1+,3y,cox raw,2,0.47706,0.35679
+test on ECOG 1+,3y,cox raw,3,0.5684,0.50924
+test on ECOG 1+,3y,cox raw,4,0.63066,0.48678
+test on ECOG 1+,3y,cox raw,5,0.70726,0.60581
+test on ECOG 1+,3y,xgb raw,1,0.26582,0.20276
+test on ECOG 1+,3y,xgb raw,2,0.42165,0.4206
+test on ECOG 1+,3y,xgb raw,3,0.52638,0.39645
+test on ECOG 1+,3y,xgb raw,4,0.5992,0.55224
+test on ECOG 1+,3y,xgb raw,5,0.68811,0.62362
+test on ECOG 1+,3y,cox calibrated,1,0.37038,0.23864
+test on ECOG 1+,3y,cox calibrated,2,0.49928,0.35679
+test on ECOG 1+,3y,cox calibrated,3,0.56362,0.50924
+test on ECOG 1+,3y,cox calibrated,4,0.60876,0.48678
+test on ECOG 1+,3y,cox calibrated,5,0.66769,0.60581
+test on ECOG 1+,3y,xgb calibrated,1,0.30857,0.20276
+test on ECOG 1+,3y,xgb calibrated,2,0.44705,0.4206
+test on ECOG 1+,3y,xgb calibrated,3,0.53888,0.39645
+test on ECOG 1+,3y,xgb calibrated,4,0.60293,0.55224
+test on ECOG 1+,3y,xgb calibrated,5,0.682,0.62362
+test on ECOG 1+,3y,blend calibrated,1,0.33488,0.23729
+test on ECOG 1+,3y,blend calibrated,2,0.44289,0.33299
+test on ECOG 1+,3y,blend calibrated,3,0.54832,0.51752
+test on ECOG 1+,3y,blend calibrated,4,0.62899,0.4486
+test on ECOG 1+,3y,blend calibrated,5,0.70808,0.65812

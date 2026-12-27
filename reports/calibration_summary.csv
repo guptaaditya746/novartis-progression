@@ -1,0 +1,127 @@
+test,horizon,model,bias,typical_error
+cv,1y,same chance for all,2e-05,0.00403
+cv,1y,cox raw,-0.00116,0.01151
+cv,1y,xgb raw,-0.00204,0.0178
+cv,1y,cox calibrated,0.00048,0.01707
+cv,1y,xgb calibrated,-0.00024,0.02567
+cv,1y,blend calibrated,-0.00056,0.02238
+cv,2y,same chance for all,-4e-05,0.0085
+cv,2y,cox raw,-0.00525,0.0123
+cv,2y,xgb raw,-0.01003,0.013
+cv,2y,cox calibrated,-0.00062,0.01244
+cv,2y,xgb calibrated,-0.00177,0.01625
+cv,2y,blend calibrated,-0.00231,0.01452
+cv,3y,same chance for all,-4e-05,0.01238
+cv,3y,cox raw,-0.00777,0.02575
+cv,3y,xgb raw,-0.01612,0.02695
+cv,3y,cox calibrated,-0.00119,0.01897
+cv,3y,xgb calibrated,-0.00209,0.02707
+cv,3y,blend calibrated,-0.00267,0.02676
+test on age 70+,1y,same chance for all,-0.07015,0.07015
+test on age 70+,1y,cox raw,-0.06007,0.06007
+test on age 70+,1y,xgb raw,-0.06175,0.06175
+test on age 70+,1y,cox calibrated,-0.06051,0.06051
+test on age 70+,1y,xgb calibrated,-0.0587,0.0587
+test on age 70+,1y,blend calibrated,-0.05893,0.06148
+test on age under 70,1y,same chance for all,0.07076,0.07076
+test on age under 70,1y,cox raw,0.05687,0.064
+test on age under 70,1y,xgb raw,0.06097,0.06097
+test on age under 70,1y,cox calibrated,0.06081,0.06081
+test on age under 70,1y,xgb calibrated,0.06379,0.06379
+test on age under 70,1y,blend calibrated,0.06261,0.06261
+test on de novo,1y,same chance for all,-0.03053,0.04102
+test on de novo,1y,cox raw,-0.02296,0.03588
+test on de novo,1y,xgb raw,0.01525,0.02601
+test on de novo,1y,cox calibrated,-0.02358,0.0347
+test on de novo,1y,xgb calibrated,0.01307,0.02664
+test on de novo,1y,blend calibrated,-0.00141,0.01406
+test on recurrent,1y,same chance for all,0.03025,0.03025
+test on recurrent,1y,cox raw,-0.00914,0.07922
+test on recurrent,1y,xgb raw,0.06309,0.06309
+test on recurrent,1y,cox calibrated,0.02725,0.03768
+test on recurrent,1y,xgb calibrated,0.04602,0.04602
+test on recurrent,1y,blend calibrated,0.04401,0.0602
+test on ECOG 0,1y,same chance for all,-0.07124,0.07124
+test on ECOG 0,1y,cox raw,-0.08794,0.08794
+test on ECOG 0,1y,xgb raw,-0.103,0.103
+test on ECOG 0,1y,cox calibrated,-0.08422,0.08422
+test on ECOG 0,1y,xgb calibrated,-0.09089,0.09089
+test on ECOG 0,1y,blend calibrated,-0.09058,0.09058
+test on ECOG 1+,1y,same chance for all,0.05611,0.05611
+test on ECOG 1+,1y,cox raw,0.05759,0.06966
+test on ECOG 1+,1y,xgb raw,0.04402,0.04402
+test on ECOG 1+,1y,cox calibrated,0.05866,0.07373
+test on ECOG 1+,1y,xgb calibrated,0.04636,0.04636
+test on ECOG 1+,1y,blend calibrated,0.05325,0.05325
+test on age 70+,2y,same chance for all,-0.11554,0.11554
+test on age 70+,2y,cox raw,-0.10123,0.10123
+test on age 70+,2y,xgb raw,-0.10922,0.10922
+test on age 70+,2y,cox calibrated,-0.10063,0.10063
+test on age 70+,2y,xgb calibrated,-0.09732,0.09732
+test on age 70+,2y,blend calibrated,-0.09851,0.09851
+test on age under 70,2y,same chance for all,0.11697,0.11697
+test on age under 70,2y,cox raw,0.09379,0.10927
+test on age under 70,2y,xgb raw,0.0941,0.0941
+test on age under 70,2y,cox calibrated,0.1006,0.1006
+test on age under 70,2y,xgb calibrated,0.10491,0.10491
+test on age under 70,2y,blend calibrated,0.10163,0.10163
+test on de novo,2y,same chance for all,-0.08106,0.09683
+test on de novo,2y,cox raw,-0.0804,0.0804
+test on de novo,2y,xgb raw,-0.01443,0.02096
+test on de novo,2y,cox calibrated,-0.0779,0.0779
+test on de novo,2y,xgb calibrated,-0.01112,0.01965
+test on de novo,2y,blend calibrated,-0.03703,0.03997
+test on recurrent,2y,same chance for all,0.08184,0.08184
+test on recurrent,2y,cox raw,0.04173,0.14627
+test on recurrent,2y,xgb raw,0.13666,0.13666
+test on recurrent,2y,cox calibrated,0.07832,0.07832
+test on recurrent,2y,xgb calibrated,0.11023,0.11023
+test on recurrent,2y,blend calibrated,0.10677,0.10677
+test on ECOG 0,2y,same chance for all,-0.04162,0.06268
+test on ECOG 0,2y,cox raw,-0.07343,0.07343
+test on ECOG 0,2y,xgb raw,-0.09987,0.09987
+test on ECOG 0,2y,cox calibrated,-0.06503,0.06503
+test on ECOG 0,2y,xgb calibrated,-0.07591,0.07591
+test on ECOG 0,2y,blend calibrated,-0.07636,0.07636
+test on ECOG 1+,2y,same chance for all,0.04261,0.07284
+test on ECOG 1+,2y,cox raw,0.04048,0.05471
+test on ECOG 1+,2y,xgb raw,0.01091,0.03925
+test on ECOG 1+,2y,cox calibrated,0.04487,0.06709
+test on ECOG 1+,2y,xgb calibrated,0.02108,0.03008
+test on ECOG 1+,2y,blend calibrated,0.03499,0.03499
+test on age 70+,3y,same chance for all,-0.12174,0.12174
+test on age 70+,3y,cox raw,-0.10848,0.10848
+test on age 70+,3y,xgb raw,-0.11878,0.11878
+test on age 70+,3y,cox calibrated,-0.1068,0.1068
+test on age 70+,3y,xgb calibrated,-0.09962,0.09962
+test on age 70+,3y,blend calibrated,-0.1013,0.1013
+test on age under 70,3y,same chance for all,0.12269,0.12269
+test on age under 70,3y,cox raw,0.09534,0.13568
+test on age under 70,3y,xgb raw,0.08955,0.10035
+test on age under 70,3y,cox calibrated,0.10405,0.1196
+test on age under 70,3y,xgb calibrated,0.10923,0.10923
+test on age under 70,3y,blend calibrated,0.10582,0.10582
+test on de novo,3y,same chance for all,-0.05295,0.06938
+test on de novo,3y,cox raw,-0.05821,0.05981
+test on de novo,3y,xgb raw,0.01316,0.03176
+test on de novo,3y,cox calibrated,-0.05303,0.05434
+test on de novo,3y,xgb calibrated,0.02291,0.03694
+test on de novo,3y,blend calibrated,-0.00663,0.01734
+test on recurrent,3y,same chance for all,0.05379,0.0568
+test on recurrent,3y,cox raw,0.03214,0.13419
+test on recurrent,3y,xgb raw,0.12393,0.12393
+test on recurrent,3y,cox calibrated,0.05225,0.05903
+test on recurrent,3y,xgb calibrated,0.09438,0.09438
+test on recurrent,3y,blend calibrated,0.08621,0.0987
+test on ECOG 0,3y,same chance for all,-0.12169,0.12169
+test on ECOG 0,3y,cox raw,-0.15867,0.15867
+test on ECOG 0,3y,xgb raw,-0.19147,0.19147
+test on ECOG 0,3y,cox calibrated,-0.14798,0.14798
+test on ECOG 0,3y,xgb calibrated,-0.15891,0.15891
+test on ECOG 0,3y,blend calibrated,-0.16058,0.16058
+test on ECOG 1+,3y,same chance for all,0.1043,0.12364
+test on ECOG 1+,3y,cox raw,0.09649,0.09649
+test on ECOG 1+,3y,xgb raw,0.0611,0.0611
+test on ECOG 1+,3y,cox calibrated,0.10249,0.10249
+test on ECOG 1+,3y,xgb calibrated,0.07675,0.07675
+test on ECOG 1+,3y,blend calibrated,0.09373,0.09373

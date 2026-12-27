@@ -9,19 +9,21 @@ MODEL_NAMES = {"kaggle_blend": "Five-family blend", "cox+xgb": "Cox + XGBoost", 
                "deephit": "DeepHit", "catboost_cox": "CatBoost"}
 
 
-def intervals(table, title, note, path):
+def intervals(table, title, note, path, low="all_low", high="all_high"):
     """One dot per row with its 95% interval. Blue = the interval stays clear of zero."""
+    ends = low, high
     fig, axes = plt.subplots(1, 2, figsize=(9.5, 0.36 * len(table) + 1.5), sharey=True, sharex=True)
     rows = range(len(table))[::-1]
     for ax, (test, label) in zip(axes, TESTS, strict=True):
         for y, (_, row) in zip(rows, table.iterrows(), strict=True):
-            low, high = row[f"{test}_all_low"], row[f"{test}_all_high"]
+            low, high = (row[f"{test}_{end}"] for end in ends)
             colour = BLUE if low > 0 or high < 0 else GRAY
             ax.plot([low, high], [y, y], color=colour, linewidth=2, solid_capstyle="round")
             ax.plot(row[f"{test}_gain"], y, "o", color=colour, markersize=8, markeredgecolor="white", markeredgewidth=1.5)
         ax.axvline(0, color=INK, linewidth=1)
         ax.set_title(label, loc="left", fontsize=10.5)
         ax.set_yticks(list(rows), table.index)
+        ax.locator_params(axis="x", nbins=5)
         ax.set_xlabel("← worse     change in C-index     better →")
         ax.grid(axis="x", color="#ececec")
         ax.set_axisbelow(True)
@@ -33,6 +35,36 @@ def intervals(table, title, note, path):
     fig.savefig(REPORTS / "figures" / path)
 
 
+def calibration():
+    """Predicted against observed share still progression-free. On the diagonal = the percentages are right."""
+    groups = pd.read_csv(REPORTS / "calibration_groups.csv").query("model == 'blend calibrated'")
+    fig, axes = plt.subplots(1, 2, figsize=(9.5, 4.9), sharex=True, sharey=True)
+    for ax in axes:
+        ax.plot([0, 1], [0, 1], color=MUTED, linewidth=1, linestyle=(0, (4, 3)))
+        ax.set(xlim=(0.15, 1), ylim=(0.15, 1), aspect="equal", xlabel="Predicted share still progression-free")
+        ax.grid(color="#ececec")
+        ax.set_axisbelow(True)
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.tick_params(length=0)
+    for horizon, colour in (("1y", "#84b9f3"), ("2y", BLUE), ("3y", "#0e3d7e")):
+        part = groups.query("test == 'cv' and horizon == @horizon")
+        axes[0].plot(part["predicted"], part["observed"], "o-", color=colour, linewidth=2, markersize=7, label=horizon)
+    for test, colour, marker in (("age 70+", BLUE, "o"), ("age under 70", BLUE, "s"), ("de novo", "#c2611f", "o"),
+                                 ("recurrent", "#c2611f", "s"), ("ECOG 0", GRAY, "o"), ("ECOG 1+", GRAY, "s")):
+        part = groups.query("test == @name and horizon == '2y'", local_dict={"name": f"test on {test}"})
+        axes[1].plot(part["predicted"], part["observed"], marker=marker, linestyle="none", color=colour, markersize=7, label=test)
+    axes[0].set_ylabel("Observed share still progression-free")
+    axes[0].set_title("Random patients", loc="left", fontsize=10.5)
+    axes[1].set_title("Unseen patient types, at 2 years", loc="left", fontsize=10.5)
+    for ax in axes:
+        ax.legend(frameon=False, loc="upper left", fontsize=9)
+    fig.suptitle("The percentages are about right for familiar patients and off for new kinds", x=0.01, ha="left", fontsize=12.5)
+    fig.text(0.01, -0.03, "Each dot: one fifth of the patients, sorted by predicted risk. Dashed line: perfect. "
+             "Above it, patients did better than predicted.", color=MUTED, fontsize=9, va="top")
+    fig.tight_layout()
+    fig.savefig(REPORTS / "figures/calibration.png")
+
+
 if __name__ == "__main__":
     models = pd.read_csv(REPORTS / "significance.csv", index_col=0).drop(index="cox").rename(index=MODEL_NAMES)
     intervals(models, "Only the blend beats Cox beyond luck, and only on random patients",
@@ -42,3 +74,9 @@ if __name__ == "__main__":
     intervals(groups, "No new feature group is proven; metastasis sites matter most",
               "Zero line = current 38 features. Bars: 95% intervals that hold for all rows at once. Blue: clear of zero.",
               "feature_groups.png")
+    tuning = pd.read_csv(REPORTS / "tuning.csv", index_col=[0, 1]).unstack(0)
+    tuning.columns = [f"{test}_{column}" for column, test in tuning.columns]
+    tuning = tuning.rename(index={"cox": "Cox", **MODEL_NAMES}).loc[["Cox", "XGBoost", "Cox + XGBoost"]]
+    intervals(tuning, "Tuning did not help, and it made XGBoost worse",
+              "Zero line = our current settings. Bars: 95% intervals. Blue: clear of zero.", "tuning.png", "low", "high")
+    calibration()

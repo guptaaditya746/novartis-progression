@@ -1,0 +1,73 @@
+test,metric,horizon,model,score,gain,low,high
+cv,brier,1y,same chance for all,0.14784,0.0,0.0,0.0
+cv,brier,1y,cox raw,0.1398,-0.00804,-0.01228,-0.00338
+cv,brier,1y,xgb raw,0.13936,-0.00849,-0.01249,-0.00453
+cv,brier,1y,cox calibrated,0.14026,-0.00758,-0.01127,-0.00369
+cv,brier,1y,xgb calibrated,0.13979,-0.00805,-0.01142,-0.00471
+cv,brier,1y,blend calibrated,0.13897,-0.00888,-0.01241,-0.0054
+cv,auc,1y,same chance for all,0.5,0.0,0.0,0.0
+cv,auc,1y,cox raw,0.67157,0.17157,0.13025,0.21135
+cv,auc,1y,xgb raw,0.68413,0.18413,0.14496,0.22179
+cv,auc,1y,cox calibrated,0.67151,0.17151,0.13028,0.2113
+cv,auc,1y,xgb calibrated,0.68414,0.18414,0.14501,0.22185
+cv,auc,1y,blend calibrated,0.69015,0.19015,0.15115,0.2284
+cv,brier,2y,same chance for all,0.23227,0.0,0.0,0.0
+cv,brier,2y,cox raw,0.21454,-0.01773,-0.02531,-0.01039
+cv,brier,2y,xgb raw,0.21498,-0.01729,-0.02458,-0.00955
+cv,brier,2y,cox calibrated,0.21478,-0.01749,-0.02437,-0.01084
+cv,brier,2y,xgb calibrated,0.21535,-0.01692,-0.02339,-0.01034
+cv,brier,2y,blend calibrated,0.21298,-0.01929,-0.02622,-0.01242
+cv,auc,2y,same chance for all,0.5,0.0,0.0,0.0
+cv,auc,2y,cox raw,0.66005,0.16005,0.12659,0.19363
+cv,auc,2y,xgb raw,0.66337,0.16337,0.12783,0.19719
+cv,auc,2y,cox calibrated,0.66004,0.16004,0.12657,0.19362
+cv,auc,2y,xgb calibrated,0.66337,0.16337,0.12784,0.19717
+cv,auc,2y,blend calibrated,0.67472,0.17472,0.14132,0.20715
+cv,brier,3y,same chance for all,0.25007,0.0,0.0,0.0
+cv,brier,3y,cox raw,0.22794,-0.02213,-0.03043,-0.01366
+cv,brier,3y,xgb raw,0.22763,-0.02244,-0.03094,-0.01369
+cv,brier,3y,cox calibrated,0.22829,-0.02178,-0.02943,-0.01377
+cv,brier,3y,xgb calibrated,0.22812,-0.02194,-0.02943,-0.01418
+cv,brier,3y,blend calibrated,0.22581,-0.02426,-0.03243,-0.01555
+cv,auc,3y,same chance for all,0.5,0.0,0.0,0.0
+cv,auc,3y,cox raw,0.66884,0.16884,0.13409,0.20144
+cv,auc,3y,xgb raw,0.67545,0.17545,0.14009,0.20841
+cv,auc,3y,cox calibrated,0.66885,0.16885,0.1341,0.2014
+cv,auc,3y,xgb calibrated,0.67544,0.17544,0.14007,0.20838
+cv,auc,3y,blend calibrated,0.68498,0.18498,0.15021,0.21698
+shift,brier,1y,same chance for all,0.14679,0.0,0.0,0.0
+shift,brier,1y,cox raw,0.14328,-0.00351,-0.00858,0.00171
+shift,brier,1y,xgb raw,0.14259,-0.0042,-0.00718,-0.00108
+shift,brier,1y,cox calibrated,0.14163,-0.00516,-0.00813,-0.0022
+shift,brier,1y,xgb calibrated,0.1418,-0.005,-0.00745,-0.00255
+shift,brier,1y,blend calibrated,0.141,-0.0058,-0.00845,-0.00309
+shift,auc,1y,same chance for all,0.5,0.0,0.0,0.0
+shift,auc,1y,cox raw,0.6438,0.1438,0.10092,0.18426
+shift,auc,1y,xgb raw,0.64468,0.14468,0.10587,0.18004
+shift,auc,1y,cox calibrated,0.64335,0.14335,0.10051,0.18338
+shift,auc,1y,xgb calibrated,0.64465,0.14465,0.10599,0.17998
+shift,auc,1y,blend calibrated,0.65879,0.15879,0.11878,0.19608
+shift,brier,2y,same chance for all,0.23518,0.0,0.0,0.0
+shift,brier,2y,cox raw,0.22428,-0.0109,-0.01897,-0.00256
+shift,brier,2y,xgb raw,0.22621,-0.00897,-0.01494,-0.00283
+shift,brier,2y,cox calibrated,0.22146,-0.01371,-0.01926,-0.00776
+shift,brier,2y,xgb calibrated,0.22386,-0.01132,-0.01632,-0.00609
+shift,brier,2y,blend calibrated,0.22144,-0.01374,-0.01904,-0.00824
+shift,auc,2y,same chance for all,0.5,0.0,0.0,0.0
+shift,auc,2y,cox raw,0.63863,0.13863,0.10533,0.17076
+shift,auc,2y,xgb raw,0.62269,0.12269,0.09128,0.15201
+shift,auc,2y,cox calibrated,0.63845,0.13845,0.10525,0.17048
+shift,auc,2y,xgb calibrated,0.62262,0.12262,0.09125,0.15195
+shift,auc,2y,blend calibrated,0.64292,0.14292,0.10908,0.17296
+shift,brier,3y,same chance for all,0.25732,0.0,0.0,0.0
+shift,brier,3y,cox raw,0.24694,-0.01038,-0.01911,-0.0005
+shift,brier,3y,xgb raw,0.24674,-0.01058,-0.01736,-0.00305
+shift,brier,3y,cox calibrated,0.2434,-0.01392,-0.02013,-0.00694
+shift,brier,3y,xgb calibrated,0.24384,-0.01348,-0.01946,-0.007
+shift,brier,3y,blend calibrated,0.24248,-0.01483,-0.02135,-0.00803
+shift,auc,3y,same chance for all,0.5,0.0,0.0,0.0
+shift,auc,3y,cox raw,0.63683,0.13683,0.10391,0.16885
+shift,auc,3y,xgb raw,0.63715,0.13715,0.10653,0.16564
+shift,auc,3y,cox calibrated,0.63662,0.13662,0.10402,0.16875
+shift,auc,3y,xgb calibrated,0.63707,0.13707,0.10647,0.16552
+shift,auc,3y,blend calibrated,0.64898,0.14898,0.11698,0.18024

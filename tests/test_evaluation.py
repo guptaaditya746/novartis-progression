@@ -3,7 +3,15 @@ import pandas as pd
 import pytest
 from lifelines import CoxPHFitter, KaplanMeierFitter
 
-from novartis.evaluation import auc_at, bootstrap_scores, breslow_survival, brier, compare, kaplan_meier_at
+from novartis.evaluation import (
+    auc_at,
+    bootstrap_scores,
+    breslow_survival,
+    brier,
+    calibration_table,
+    compare,
+    kaplan_meier_at,
+)
 from novartis.metric import cindex
 from novartis.models import censoring_survival
 
@@ -70,3 +78,14 @@ def test_intervals_for_many_comparisons_are_wider(data):
     table = pd.DataFrame({f"m{i}": x + rng.normal(size=400) for i in range(8)}, index=index)
     result = compare(bootstrap_scores(table, time, event, draws=300), "m0").drop(index="m0")
     assert (result["all_high"] - result["all_low"] > result["high"] - result["low"]).all()
+
+
+def test_calibration_table_spots_probabilities_that_are_too_high():
+    rng = np.random.default_rng(0)
+    rate = rng.uniform(0.0005, 0.004, 6000)
+    time, truth = rng.exponential(1 / rate), np.exp(-365 * rate)
+    good = calibration_table(time, np.ones(6000), truth, 365)
+    assert good["predicted"].is_monotonic_increasing  # group 1 has the highest risk
+    np.testing.assert_allclose(good["predicted"], good["observed"], atol=0.05)
+    too_high = calibration_table(time, np.ones(6000), truth + 0.2, 365)
+    assert (too_high["predicted"] - too_high["observed"]).min() > 0.1

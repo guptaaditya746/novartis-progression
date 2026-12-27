@@ -268,6 +268,8 @@ Nested cross-validation: for each of the 21 splits, 5 inner folds *inside the tr
 | XGBoost | **-0.006** | -0.012 to -0.001 | **-0.009** | -0.016 to -0.002 |
 | Cox + XGBoost | -0.003 | -0.007 to +0.000 | -0.003 | -0.008 to +0.001 |
 
+![Tuned against current settings](reports/figures/tuning.png)
+
 - **Tuning did not help, and it made XGBoost worse.** Decision: keep the current settings.
 - **The inner folds promised +0.006 for XGBoost, and we got -0.006 (CV) and -0.009 (shift).** The best of 40 noisy scores is partly just the luckiest one.
   Someone who reports the inner score would have announced a gain that does not exist.
@@ -275,6 +277,45 @@ Nested cross-validation: for each of the 21 splits, 5 inner folds *inside the tr
 - **In plain words:** with about 600 progressions, sensible simple settings beat a search. The search costs more in luck than it gains in fit.
 - **Limits:** one round of 5 inner folds is noisy; repeating it might choose better. Our current settings were picked by hand early in the
   project on the same patients, so they may be slightly favoured. This does not show that tuning never helps.
+
+### 6i. Beyond the C-index: are the percentages right? (`scripts/run_calibration.py`)
+
+The C-index checks only the *order*. A doctor may ask "what is the chance this patient is progression-free in 2 years?", and that number can be wrong even when the order is good.
+
+```mermaid
+flowchart LR
+    A[Risk score] --> B{Two different<br/>questions}
+    B --> C[Right order?<br/>C-index, AUC]
+    B --> D[Right percentage?<br/>Calibration]
+    C --> E[Brier score<br/>checks both at once]
+    D --> E
+```
+
+| Measure | Plain meaning | Good value |
+|---|---|---|
+| AUC at 2 years | Of one patient who progressed by then and one who did not, how often is the first ranked higher? | 1.0; coin flip 0.5 |
+| Brier score | Average squared error of the predicted chance | 0; compare with giving everyone the same chance |
+| Calibration error | Group patients by predicted chance: how far is the prediction from what happened? | 0 points |
+
+Five-family blend (no TabPFN) on patients not used for training. "Same chance" gives everyone the training average.
+
+| | AUC 1y / 2y / 3y | Brier 1y / 2y / 3y | Same chance: Brier | Calibration error 1y / 2y / 3y |
+|---|---|---|---|---|
+| Random patients | 0.69 / 0.67 / 0.69 | 0.139 / 0.213 / 0.226 | 0.148 / 0.232 / 0.250 | 2 / 2 / 3 points |
+| Unseen patient types | 0.66 / 0.64 / 0.65 | 0.141 / 0.221 / 0.242 | 0.147 / 0.235 / 0.257 | 6 / 8 / 10 points |
+
+![Predicted against observed](reports/figures/calibration.png)
+
+- **The predictions beat "same chance for everyone" at every horizon on both tests.** All six Brier intervals exclude zero (2 years: -0.019, -0.026 to -0.012 on CV;
+  -0.014, -0.019 to -0.008 under shift). The gain is modest, 4-10%: progression is hard to predict from this data.
+- **On random patients the percentages are about right** (2-3 points off).
+- **On new kinds of patients the order partly survives, but the percentages do not.** They miss by 6-10 points. Example: trained on patients under 70, the model is
+  about 10 points too pessimistic for patients aged 70+. It learned the average of its own patients, and the new group has another average.
+- **We expected raw XGBoost percentages to be too extreme. They were not:** recalibrating on out-of-fold scores changed little on CV. Our trees are small and strongly regularised.
+  Under shift it lowers the Brier score slightly, but we did not test that difference on its own.
+- **"Same chance for everyone" is almost perfectly calibrated on random patients, and useless.** So never report calibration without a ranking measure.
+- **For the competition this changes nothing**, because only the order counts. In a hospital I would recalibrate on local patients first.
+- **Limits:** the intervals do not refit the models or the censoring curve. Each shift group is a fairly small sample, so part of its error is chance.
 
 ## 7. Models map
 
@@ -481,7 +522,7 @@ Every step ends with a result in these notes, whether it worked or not.
 - [x] C. **Features that survive shift:** none of nine new groups is proven, none adopted (6g)
 - [ ] D. **Domain adaptation:** weight training patients by similarity to the target group
 - [ ] E. **Blending:** equal weights against learned weights (stacking)
-- [ ] F. **Beyond the C-index:** survival curves, calibration, time-dependent AUC and Brier score
+- [x] F. **Beyond the C-index:** percentages are about right on random patients, but 6-10 points off on new kinds of patients (6i)
 - [x] G. **API:** percentiles now come from out-of-fold predictions
 - [ ] H. **Interview kit:** model answers to every question, a 60-second pitch, CV bullet points
 

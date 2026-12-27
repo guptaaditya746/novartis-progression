@@ -13,6 +13,12 @@ def pair_tables(time, event, risk):
     return ((r > risk) + 0.5 * (r == risk)) * usable, usable
 
 
+def bootstrap_weights(n, draws, seed=0):
+    """How often each patient is drawn in each bootstrap sample. Row 0 is the real sample."""
+    weights = np.random.default_rng(seed).multinomial(n, np.full(n, 1 / n), size=draws).astype(float)
+    return np.vstack([np.ones(n), weights])
+
+
 def bootstrap_scores(predictions, time, event, draws=2000, seed=0):
     """Mean C-index over splits for each bootstrap draw and model.
 
@@ -21,9 +27,7 @@ def bootstrap_scores(predictions, time, event, draws=2000, seed=0):
     Models are not refitted, so this covers luck in who gets tested, not in who gets trained on.
     """
     time, event = np.asarray(time, float), np.asarray(event, bool)
-    n = len(time)
-    weights = np.random.default_rng(seed).multinomial(n, np.full(n, 1 / n), size=draws).astype(float)
-    weights = np.vstack([np.ones(n), weights])  # row 0 is the real sample
+    weights = bootstrap_weights(len(time), draws, seed)
     total = pd.DataFrame(0.0, index=range(draws + 1), columns=predictions.columns)
     splits = predictions.index.get_level_values(0).unique()
     for split in splits:
@@ -75,22 +79,42 @@ def ipcw(time, event, horizon, censoring):
     return had_event / np.maximum(censoring(time), 1e-3), free / np.maximum(after, 1e-3)
 
 
-def brier(time, event, survival, horizon, censoring):
-    """Mean squared error of the predicted chance of being progression-free. 0.25 is a coin flip."""
+def brier_terms(time, event, survival, horizon, censoring):
+    """Each patient's squared error. Their mean is the Brier score."""
     event_weight, free_weight = ipcw(time, event, horizon, censoring)
     survival = np.asarray(survival, float)
-    return float(np.mean(event_weight * survival**2 + free_weight * (1 - survival) ** 2))
+    return event_weight * survival**2 + free_weight * (1 - survival) ** 2
 
 
-def auc_at(time, event, risk, horizon, censoring):
-    """Chance that a patient who progressed by the horizon was ranked above one who had not."""
+def brier(time, event, survival, horizon, censoring):
+    """Mean squared error of the predicted chance of being progression-free. 0.25 is a coin flip."""
+    return float(brier_terms(time, event, survival, horizon, censoring).mean())
+
+
+def auc_draws(time, event, risk, horizon, censoring, weights):
+    """AUC at the horizon for each row of patient weights, such as bootstrap draws."""
     event_weight, free_weight = ipcw(time, event, horizon, censoring)
     risk = np.asarray(risk, float)
     cases, controls = event_weight > 0, free_weight > 0
     wins = (risk[cases][:, None] > risk[controls]) + 0.5 * (risk[cases][:, None] == risk[controls])
-    return float((event_weight[cases] @ wins).sum() / (event_weight[cases].sum() * controls.sum()))
+    w_cases, w_controls = weights[:, cases] * event_weight[cases], weights[:, controls]
+    return ((w_cases @ wins) * w_controls).sum(1) / (w_cases.sum(1) * w_controls.sum(1))
+
+
+def auc_at(time, event, risk, horizon, censoring):
+    """Chance that a patient who progressed by the horizon was ranked above one who had not."""
+    return float(auc_draws(time, event, risk, horizon, censoring, np.ones((1, len(time))))[0])
 
 
 def kaplan_meier_at(time, event, horizon):
     """Observed share still progression-free at the horizon, allowing for censoring."""
     return float(kaplan_meier(time, event)(np.nextafter(horizon, np.inf)))
+
+
+def calibration_table(time, event, survival, horizon, groups=5):
+    """Predicted and observed share still progression-free, from the highest-risk group to the lowest."""
+    time, event, survival = np.asarray(time, float), np.asarray(event, int), np.asarray(survival, float)
+    group = pd.Series(survival).rank(method="first", pct=True).mul(groups).apply(np.ceil).astype(int).to_numpy()
+    rows = [(g, survival[group == g].mean(), kaplan_meier_at(time[group == g], event[group == g], horizon))
+            for g in range(1, groups + 1)]
+    return pd.DataFrame(rows, columns=["group", "predicted", "observed"]).set_index("group")
