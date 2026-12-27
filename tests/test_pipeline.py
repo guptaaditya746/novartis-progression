@@ -7,7 +7,7 @@ from lifelines.utils import concordance_index
 
 from novartis.data import DAY_COLUMNS, ID, drop_invalid_rows, validate
 from novartis.explain import permutation_importance, shap_values
-from novartis.features import baseline_last_change
+from novartis.features import baseline_last_change, visit_path_features
 from novartis.metric import cindex, competition_score
 from novartis.models import PairwiseRidge, RidgeCox, XGBCox, cox_loss, horizon_weights, martingale_residuals, pairwise_loss
 from novartis.neural import deephit_loss, torch_cox_loss
@@ -144,3 +144,19 @@ def test_permutation_importance_finds_the_real_signal(survival):
     X = X.assign(noise=np.random.default_rng(2).normal(size=len(X)))
     drops = permutation_importance(RidgeCox().fit(X, time, event), X, time, event)
     assert drops.idxmax() == "a" and drops["a"] > 0.05 and abs(drops["noise"]) < 0.02
+
+
+def test_visit_path_counts_days_and_finds_a_decline():
+    empty = pd.DataFrame({ID: pd.Series(dtype=str), "ECGDAY": [], "QTCFTIME": []})
+    tables = {"ECOG": pd.DataFrame({ID: ["p", "p", "p"], "ECOGDAY": [0, 30, 60], "ECOG": [0, 1, 2]}),
+              "VS": pd.DataFrame({ID: ["p", "p"], "VSTESTDAY": [0, 60], "HRTRATE": [70, 90], "SYSBP": [120, 120],
+                                  "WEIGHT": [80, 72]}),
+              "ECG": empty,
+              "QS1": pd.DataFrame({ID: pd.Series(dtype=str), "QSDAY": [], "SCORE1": [], "SCORE2": [], "SCORE3": []}),
+              "QS2": pd.DataFrame({ID: pd.Series(dtype=str), "QSDAY": [], "SCORE4": [], "SCORE5": []})}
+    table, _ = visit_path_features(pd.DataFrame({ID: ["p", "never seen"]}), tables)
+    seen, never = table.loc["p"], table.loc["never seen"]
+    assert (seen["n_visit_days"], seen["last_visit_day"], seen["longest_gap"]) == (3, 60, 30)
+    assert seen["ecog_slope"] == pytest.approx(1) and seen["weight_slope"] == pytest.approx(-0.05)
+    assert seen["signs_of_decline"] == 3
+    assert never["n_visit_days"] == 0 and np.isnan(never["last_visit_day"])

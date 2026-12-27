@@ -203,6 +203,26 @@ def promised_and_real():
     fig.savefig(REPORTS / "figures/promised_and_real.png")
 
 
+def visit_features():
+    """Gain of the visit-pattern and decline features over the current blend, on both tests."""
+    data = pd.read_csv(REPORTS / "visits.csv", index_col=[0, 1])
+    names = ["+ visit pattern", "+ getting worse", "+ both", "chosen by inner folds"]
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.1), sharey=True, sharex=True)
+    for ax, test, title in zip(axes, ("cv", "shift"), ("Random patients", "New patient types"), strict=True):
+        for y, name in enumerate(reversed(names)):
+            row = data.loc[(test, name)]
+            ax.plot([row["low"], row["high"]], [y, y], color=BLUE, linewidth=2)
+            ax.plot(row["gain"], y, "o", color=BLUE, markersize=8)
+        ax.axvline(0, color=INK, linewidth=1)
+        ax.set_yticks(range(len(names)), names[::-1])
+        ax.set_xticks([-0.01, -0.005, 0, 0.005])
+        ax.set(title=title, xlabel="Gain in C-index over the current model", ylim=(-0.6, 3.6))
+        tidy(ax, "x")
+    fig.suptitle("Visit features add noise, not signal", x=0.01, ha="left", fontsize=12.5)
+    fig.tight_layout()
+    fig.savefig(REPORTS / "figures/visit_features.png")
+
+
 def typical_cases():
     """Three typical cases from real groups: who they are, why the model scores them so, and what really happened."""
     cases = pd.read_csv(REPORTS / "typical_cases.csv", index_col=0)
@@ -276,3 +296,4 @@ if __name__ == "__main__":
     blend_drivers()
     promised_and_real()
     typical_cases()
+    visit_features()

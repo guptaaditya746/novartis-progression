@@ -465,6 +465,35 @@ flowchart LR
 - **Two searches, same answer:** settings are not what limits this model.
 - **Limit:** the tuned blend used 200 trees per forest instead of 500, for speed. That may cost it a little.
 
+### 6o. Visit patterns and signs of decline (`scripts/run_visits.py`)
+
+The idea: a patient who gets worse may be seen more often, or stop coming. And the *slope* of weight, ECOG and pulse may say more than the last value.
+
+```mermaid
+flowchart LR
+    A[Visit tables<br/>days 0 to 99] --> B[Visit pattern:<br/>how many, last day, gaps]
+    A --> C[Getting worse:<br/>slopes, signs of decline]
+    B --> D[Inner folds choose<br/>which to add]
+    C --> D
+    D --> E{Gate}
+    E -- no --> F[Keep the current model]
+```
+
+| Added to the blend | Random patients (95% interval) | New patient types (95% interval) |
+|---|---|---|
+| Visit pattern | -0.006 (-0.011 to -0.001) | +0.000 (-0.005 to +0.005) |
+| Getting worse | -0.004 (-0.009 to +0.002) | +0.000 (-0.005 to +0.005) |
+| Both | -0.007 (-0.014 to +0.000) | +0.000 (-0.006 to +0.006) |
+| Chosen by inner folds | -0.001 (-0.002 to +0.001) | +0.000 (-0.002 to +0.002) |
+
+![Visit features](reports/figures/visit_features.png)
+
+- **No gain. The gate said no, so nothing was submitted.**
+- **The visit pattern alone scores 0.504, the same as guessing.** When a patient was seen says nothing here about later progression.
+- **Useless features are not free:** with 1,146 patients, every extra column gives the model another chance to fit noise.
+- **The inner folds protected us:** in 18 of 21 splits they kept the current features.
+- **Limit:** this is registry data. Trials have fixed visit plans and fuller records, so the result may differ there. We cannot test that locally.
+
 ## 7. Models map
 
 **The big idea:** most algorithms cannot handle "we stopped watching this patient". Each family below solves that differently.
@@ -1114,5 +1143,6 @@ Every step ends with a result in these notes, whether it worked or not.
 - [x] J. **Why trees fail on recurrent patients:** 5 training patients decide it (6m)
 - [x] K. **Explain the submitted model:** metastasis sites and prior drugs earn half of the score (8c); case study of three typical patients (8d)
 - [x] L. **End-to-end pipeline:** Optuna, gate, MLflow and W&B work; 100 trials per split gave no real gain (6n)
+- [x] M. **Visit patterns and signs of decline:** no gain; the pattern alone is no better than guessing (6o)
 
 Kaggle submissions: only when a change beats the current best on both local tests by more than noise, never to tune on the leaderboard.

@@ -1,0 +1,22 @@
+split,chosen,promised
+fold 00,current,0.0
+fold 01,current,0.0
+fold 02,current,0.0
+fold 03,current,0.0
+fold 04,+ getting worse,0.00059
+fold 05,current,0.0
+fold 06,current,0.0
+fold 07,current,0.0
+fold 08,current,0.0
+fold 09,current,0.0
+fold 10,current,0.0
+fold 11,current,0.0
+fold 12,current,0.0
+fold 13,current,0.0
+fold 14,+ getting worse,0.00018
+test on age 70+,current,0.0
+test on age under 70,current,0.0
+test on de novo,current,0.0
+test on recurrent,current,0.0
+test on ECOG 0,+ getting worse,0.00069
+test on ECOG 1+,current,0.0

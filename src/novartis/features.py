@@ -7,7 +7,7 @@ learned lives in models.py and is fitted inside each fold.
 import numpy as np
 import pandas as pd
 
-from .data import ID
+from .data import ID, LANDMARK
 
 UNKNOWN_GRADE = 99
 
@@ -149,3 +149,45 @@ BASE_GROUPS = {
     "prior surgery and radiation": ["n_prior_rad", "n_prior_surgery"],
     "ECOG": ["ecog_base", "ecog_last", "ecog_change"],
 }
+
+
+def visit_path_features(patients, tables):
+    """When was the patient seen, and are they getting worse? Returns (table, {group: columns}). Days 0 to 99 only."""
+    index = patients.set_index(ID).index
+    days = pd.concat([tables[name][[ID, column]].set_axis([ID, "day"], axis=1) for name, column in
+                      [("VS", "VSTESTDAY"), ("ECOG", "ECOGDAY"), ("ECG", "ECGDAY"), ("QS1", "QSDAY"), ("QS2", "QSDAY")]])
+    days = days[days["day"].between(0, LANDMARK)].drop_duplicates().sort_values([ID, "day"])
+    by_patient = days.groupby(ID)["day"]
+    gaps = by_patient.diff()
+    pattern = pd.DataFrame({
+        "n_visit_days": by_patient.size(),
+        "last_visit_day": by_patient.max(),
+        "longest_gap": gaps.groupby(days[ID]).max(),
+        "visits_last_30_days": (days["day"] > LANDMARK - 30).groupby(days[ID]).sum(),
+        "n_ecg_days": tables["ECG"].query("ECGDAY >= 0").groupby(ID)["ECGDAY"].nunique(),
+        "n_ecog_days": tables["ECOG"].query("ECOGDAY >= 0").groupby(ID)["ECOGDAY"].nunique(),
+    }).reindex(index)
+    # No visit at all is a real 0 for counts. The last day and the longest gap stay missing.
+    counts = ["n_visit_days", "visits_last_30_days", "n_ecg_days", "n_ecog_days"]
+    pattern[counts] = pattern[counts].fillna(0)
+
+    def slope(table, day, value):
+        """Change per 30 days by a straight line through all visits. Missing with fewer than two days."""
+        rows = table[[ID, day, value]].dropna().groupby([ID, day], as_index=False)[value].median()
+        x = rows[day] - rows.groupby(ID)[day].transform("mean")
+        y = rows[value] - rows.groupby(ID)[value].transform("mean")
+        spread = (x**2).groupby(rows[ID]).sum()
+        return 30 * (x * y).groupby(rows[ID]).sum() / spread.where(spread > 0)
+
+    visits = longitudinal_features(tables).reindex(index)
+    worse = pd.DataFrame({
+        "weight_slope": slope(tables["VS"], "VSTESTDAY", "WEIGHT") / visits["weight_base"],
+        "ecog_slope": slope(tables["ECOG"], "ECOGDAY", "ECOG"),
+        "pulse_slope": slope(tables["VS"], "VSTESTDAY", "HRTRATE"),
+        "sysbp_slope": slope(tables["VS"], "VSTESTDAY", "SYSBP"),
+    }).reindex(index)
+    # Signs of decline whose direction is known. Missing counts as "not seen", so the number of signs is a lower bound.
+    worse["signs_of_decline"] = ((visits["ecog_change"] > 0).astype(float) + (visits["weight_pct_change"] < -0.03)
+                                 + (visits["pulse_change"] > 10) + (visits["sysbp_change"] < -15))
+    table = pd.concat([pattern, worse], axis=1).astype(float)
+    return table, {"visit pattern": list(pattern), "getting worse": list(worse)}
