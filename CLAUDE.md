@@ -25,6 +25,8 @@ The user must be able to explain everything: prefer simple code, and explain in 
 The user's Slurm policy (`~/thesis/thesis-research-agent/docs/slurm-execution-policy.md` on the cluster) applies. In short:
 - Data and weights: `bash cluster/get_data.sh` once. Everything else: `sbatch --job-name=nv-<stage> cluster/job.sbatch <script>`.
 - One run is one job. No heavy work on the login node, no `nohup`, no steps inside the user's own interactive jobs.
+- Home and repo are on Ceph, and a blocked Ceph can hang a node. Locks, caches, environments and temporary files go to `/var/tmp`. Never wait on a lock on Ceph.
+- If a node hangs: start nothing new, cancel only our own job, and tell the user.
 - GPU only for TabPFN and SurvivalPFN, smallest first: `--gres=gpu:2g.10gb:1`, then `gpu:3g.20gb:1`. Never H100. No second GPU without asking.
 - Smoke test every new launcher first. Submit, return, then check with `squeue`/`sacct`; no long waits.
 - Afterwards: check that the job ended, the results are in `reports/`, and `/var/tmp/$USER-novartis/run-*` is gone.

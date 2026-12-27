@@ -64,7 +64,11 @@ cd "$run"
 
 # One environment per node, rebuilt only when the dependencies change.
 venv="$local_root/venv-$(sha256sum pyproject.toml | cut -c1-12)"
-export UV_CACHE_DIR="$local_root/uv-cache" UV_PYTHON_INSTALL_DIR="$local_root/python" PATH="$local_root/bin:$PATH"
+export UV_CACHE_DIR="$local_root/uv-cache" UV_PYTHON_INSTALL_DIR="$local_root/python" PATH="$local_root/bin:/usr/local/bin:/usr/bin:/bin"
+# Tools must not fall back to ~/.cache: the home folder is on Ceph, and a busy Ceph can hang the whole node.
+export XDG_CACHE_HOME="$run/.cache" HF_HOME="$run/.cache/huggingface" TORCH_HOME="$run/.cache/torch" MPLCONFIGDIR="$run/.cache/matplotlib"
+export TMPDIR="$run/tmp"
+mkdir -p "$TMPDIR" "$XDG_CACHE_HOME"
 (
   flock -w 1200 9
   if [ ! -f "$venv/ready" ]; then
