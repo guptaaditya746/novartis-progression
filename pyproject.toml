@@ -8,7 +8,8 @@ dependencies = ["pandas", "scipy", "scikit-learn", "xgboost", "catboost", "sciki
 [project.optional-dependencies]
 neural = ["torch"]
 pretrained = ["torch", "tabpfn", "omegaconf", "lifelines", "huggingface_hub", "tqdm"]
-dev = ["pytest", "torch", "lifelines", "lightgbm", "shap", "matplotlib", "jupyterlab"]
+explain = ["shap", "lime", "captum", "interpret-core", "matplotlib"]
+dev = ["pytest", "torch", "lifelines", "shap", "matplotlib", "jupyterlab"]
 
 [build-system]
 requires = ["setuptools>=68"]

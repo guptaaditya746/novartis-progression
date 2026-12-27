@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import rankdata
 
-from .models import Standardiser, martingale_residuals
+from .models import Standardiser, kaggle_blend, martingale_residuals
 
 os.environ.setdefault("TABPFN_DISABLE_TELEMETRY", "1")
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
@@ -34,6 +34,10 @@ class TabPFNMartingale:
 
     def predict(self, X):
         return self.model.predict(X.to_numpy(float))
+
+
+def tabpfn_blend():
+    return kaggle_blend(TabPFNMartingale())
 
 
 class SurvivalPFN:

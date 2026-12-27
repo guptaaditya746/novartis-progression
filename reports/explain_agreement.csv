@@ -1,0 +1,8 @@
+,Cox coefficients,Permutation (blend),Permutation (XGBoost),SHAP (XGBoost),LIME (XGBoost),Gradients (DeepSurv),EBM curves,"same method, other folds"
+Cox coefficients,1.0,0.766,0.545,0.54,0.575,0.659,0.575,0.745
+Permutation (blend),0.766,1.0,0.798,0.75,0.733,0.746,0.645,0.452
+Permutation (XGBoost),0.545,0.798,1.0,0.928,0.844,0.734,0.615,0.488
+SHAP (XGBoost),0.54,0.75,0.928,1.0,0.892,0.781,0.662,0.875
+LIME (XGBoost),0.575,0.733,0.844,0.892,1.0,0.8,0.512,0.792
+Gradients (DeepSurv),0.659,0.746,0.734,0.781,0.8,1.0,0.592,0.701
+EBM curves,0.575,0.645,0.615,0.662,0.512,0.592,1.0,0.676

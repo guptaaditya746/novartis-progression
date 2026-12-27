@@ -282,6 +282,15 @@ class DiscreteHazard:
         return -np.log1p(-np.array(hazard)).sum(axis=0)
 
 
+def cox_xgb_blend():
+    return RankBlend(RidgeCox(), XGBCox())
+
+
+def kaggle_blend(*extra):
+    """One model per family with equal weights, using only libraries in Kaggle's offline image."""
+    return RankBlend(RidgeCox(), XGBCox(), MartingaleTrees(), XGBAFT(), PairwiseRidge(l2=0.1), *extra)
+
+
 def predict_by_study(model, X, study):
     """Predict each study on its own, so rank averaging never mixes the two populations."""
     study, risk = np.asarray(study), np.empty(len(X))

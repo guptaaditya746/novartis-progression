@@ -1,4 +1,4 @@
-"""Compare models on identical splits. Usage: python scripts/run_experiments.py {baseline,models,pretrained}
+"""Compare models on identical splits. Usage: python scripts/run_experiments.py {baseline,models,pretrained,candidates}
 
 Every model is scored two ways:
   cv     15 random folds (new patients of the same kind)
@@ -31,7 +31,7 @@ def family_blend(*extra):
 MODELS = {
     "cox": models.RidgeCox,
     "xgb": models.XGBCox,
-    "cox+xgb": lambda: models.RankBlend(models.RidgeCox(), models.XGBCox()),
+    "cox+xgb": models.cox_xgb_blend,
     "catboost_cox": models.CatBoostCox,
     "xgb_aft": models.XGBAFT,
     "survival_forest": models.SurvivalForest,
@@ -42,17 +42,21 @@ MODELS = {
     "deepsurv": neural.DeepSurv,
     "deephit": neural.DeepHit,
     "family_blend": family_blend,
+    "kaggle_blend": models.kaggle_blend,
     "survivalpfn": foundation.SurvivalPFN,
     "tabpfn_martingale": foundation.TabPFNMartingale,
     "family_blend+survivalpfn": lambda: family_blend(foundation.SurvivalPFN()),
+    "kaggle_blend+tabpfn": foundation.tabpfn_blend,
 }
 PRETRAINED = ["survivalpfn", "tabpfn_martingale", "family_blend+survivalpfn"]
+CANDIDATES = ["cox+xgb", "kaggle_blend", "kaggle_blend+tabpfn"]
 REFERENCE = ("cox", "history+ecog")
 STAGES = {
     "baseline": [("cox", "ecog"), ("cox", "history"), REFERENCE, ("cox", "all"), ("xgb", "history+ecog"),
                  ("xgb", "all"), ("cox+xgb", "history+ecog"), ("cox+xgb", "all")],
-    "models": [(name, "history+ecog") for name in MODELS if name not in PRETRAINED],
+    "models": [(name, "history+ecog") for name in MODELS if name not in PRETRAINED + CANDIDATES[1:]],
     "pretrained": [REFERENCE] + [(name, "history+ecog") for name in PRETRAINED],
+    "candidates": [REFERENCE] + [(name, "history+ecog") for name in CANDIDATES],
 }
 
 

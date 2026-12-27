@@ -6,9 +6,10 @@ from lifelines import CoxPHFitter
 from lifelines.utils import concordance_index
 
 from novartis.data import DAY_COLUMNS, ID, drop_invalid_rows, validate
+from novartis.explain import permutation_importance, shap_values
 from novartis.features import baseline_last_change
 from novartis.metric import cindex, competition_score
-from novartis.models import PairwiseRidge, horizon_weights, RidgeCox, cox_loss, martingale_residuals, pairwise_loss
+from novartis.models import PairwiseRidge, horizon_weights, RidgeCox, XGBCox, cox_loss, martingale_residuals, pairwise_loss
 from novartis.neural import deephit_loss, torch_cox_loss
 from novartis.validation import group_splits
 
@@ -129,3 +130,17 @@ def test_group_splits_keep_groups_apart():
     for name, (train, valid) in group_splits(X).items():
         assert not set(train) & set(valid), name
     assert group_splits(X)["test on ECOG 0"][1].tolist() == [0, 3]
+
+
+def test_shap_values_add_up_to_the_prediction(survival):
+    X, time, event = survival
+    model = XGBCox(rounds=30).fit(X, time, event)
+    values, base = shap_values(model, X)
+    np.testing.assert_allclose(values.sum(axis=1) + base, model.predict(X), atol=1e-4)
+
+
+def test_permutation_importance_finds_the_real_signal(survival):
+    X, time, event = survival
+    X = X.assign(noise=np.random.default_rng(2).normal(size=len(X)))
+    drops = permutation_importance(RidgeCox().fit(X, time, event), X, time, event)
+    assert drops.idxmax() == "a" and drops["a"] > 0.05 and abs(drops["noise"]) < 0.02

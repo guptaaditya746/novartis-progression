@@ -1,0 +1,16 @@
+{
+  "id": "adi4r86/novartis-five-family-blend",
+  "title": "novartis-five-family-blend",
+  "code_file": "notebook.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": false,
+  "competition_sources": [
+    "novartis-breastcancer"
+  ],
+  "kernel_sources": [],
+  "dataset_sources": [],
+  "model_sources": []
+}

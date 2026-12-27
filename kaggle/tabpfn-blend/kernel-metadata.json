@@ -1,0 +1,20 @@
+{
+  "id": "adi4r86/novartis-tabpfn-blend",
+  "title": "novartis-tabpfn-blend",
+  "code_file": "notebook.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": false,
+  "competition_sources": [
+    "novartis-breastcancer"
+  ],
+  "kernel_sources": [],
+  "dataset_sources": [
+    "prvsiyan/tabpfn-offline-wheels"
+  ],
+  "model_sources": [
+    "prior-labsai/tabpfn-v2-models/other/default/1"
+  ]
+}

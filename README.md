@@ -19,6 +19,12 @@ so every model is also scored on patient groups it never trained on.
 Thirteen approaches are compared: Cox, XGBoost, CatBoost, AFT, survival forest, martingale trees, pairwise ranking,
 horizon classifiers (IPCW), discrete hazard, DeepSurv, DeepHit, and the pretrained TabPFN v2 and SurvivalPFN.
 
+## What drives the predictions
+
+Five features carry most of the signal: 0.630 with five, 0.638 with all 38. Details in section 8 of the notes.
+
+![Top features only](reports/figures/top_k_features.png)
+
 ## Run it
 
 ```bash
@@ -27,7 +33,8 @@ kaggle competitions download -c novartis-breastcancer -p data/raw && unzip data/
 .venv/bin/pytest -q
 .venv/bin/python scripts/run_experiments.py models      # about 2.5 minutes on 12 threads
 .venv/bin/python scripts/run_experiments.py pretrained  # slow on CPU; needs the weights below
-.venv/bin/python scripts/build_kaggle_notebook.py       # then: kaggle kernels push -p kaggle/cox-xgb-blend
+.venv/bin/python scripts/run_explain.py && .venv/bin/python scripts/plot_explain.py  # needs .[explain,neural]
+.venv/bin/python scripts/build_kaggle_notebook.py five-family-blend  # then: kaggle kernels push -p kaggle/five-family-blend
 ```
 
 Pretrained weights go in `resources/models/` (git-ignored):
@@ -47,6 +54,7 @@ kaggle datasets download leoprovorov/survivalpfn-v01-offline -p resources/models
 | `src/novartis/models.py` | Cox and pairwise models from scratch, boosted and forest models, rank blend |
 | `src/novartis/neural.py` | DeepSurv and DeepHit in PyTorch |
 | `src/novartis/foundation.py` | TabPFN v2 and SurvivalPFN wrappers |
+| `src/novartis/explain.py` | Six explanation methods: Cox, permutation, SHAP, LIME, Captum, EBM |
 | `src/novartis/validation.py` | Shared random folds and group-shift tests |
 | `scripts/` | Experiment runner and Kaggle notebook builder |
 | `reports/` | Scores per model and per fold |

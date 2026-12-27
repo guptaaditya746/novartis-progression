@@ -1,0 +1,5 @@
+,cv,cv_std,cv_vs_ref,cv_won,shift,shift_vs_ref,shift_won
+cox | history+ecog,0.63059,0.0305,0.0,0,0.60991,0.0,0
+cox+xgb | history+ecog,0.63749,0.03146,0.0069,11,0.61303,0.00312,5
+kaggle_blend | history+ecog,0.64282,0.03368,0.01223,14,0.61634,0.00643,5
+kaggle_blend+tabpfn | history+ecog,0.64399,0.03374,0.0134,15,0.61574,0.00583,5

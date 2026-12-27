@@ -28,7 +28,7 @@ The one file to follow. Work top to bottom, tick boxes, and write answers in you
 
 ## 3. Reading path (no code running needed)
 
-For each one, write three lines in section 9: what they did, why, and one thing you doubt.
+For each one, write three lines in section 10: what they did, why, and one thing you doubt.
 
 ### Discussions
 - [ ] [What Are We Generalizing To?](https://www.kaggle.com/competitions/novartis-breastcancer/discussion/772141): should you trust local validation or the leaderboard? Read this first.
@@ -131,11 +131,26 @@ Rebuild with `python scripts/run_experiments.py {baseline,models,pretrained}`. P
 - **SurvivalPFN is weaker than Cox on both tests,** even though it was designed for censored data. We used it as is, without tuning.
 - **Adding SurvivalPFN to the blend changes nothing:** CV -0.0005, shift +0.0002.
 - **Cost:** this run took 11 minutes on CPU, against 2.5 minutes for all 13 models in 6b.
-- **Not tested yet:** TabPFN inside the blend. It is the obvious next experiment.
+- **TabPFN inside a blend:** see 6d.
 
 **Be careful:** scores vary by about 0.03 between folds, folds overlap, and there are only 6 shift tests. Treat gaps under 0.005 as unproven. The shift groups are a rough stand-in, not the real trial.
 
-### 6d. Kaggle submissions
+### 6d. Choosing the second submission
+
+Rule, written down before the scores: beat Cox + XGBoost on both tests, then take the higher average of CV and shift.
+`kaggle_blend` is `family_blend` with martingale trees instead of the forest, because Kaggle does not ship the forest's library.
+
+| Model | CV | Folds won vs Cox | Shift | Tests won | Average |
+|---|---:|---:|---:|---:|---:|
+| Cox + XGBoost (submitted first) | 0.6375 | 11/15 | 0.6130 | 5/6 | 0.6253 |
+| kaggle_blend | 0.6428 | 14/15 | **0.6163** | 5/6 | 0.6296 |
+| **kaggle_blend + TabPFN** | **0.6440** | 15/15 | 0.6157 | 5/6 | **0.6299** |
+
+- TabPFN wins by 0.0003. **That is noise, not evidence.** We follow the rule anyway: changing it after seeing the result is how people fool themselves.
+- In a real product I would ship the version without TabPFN: same quality, far faster, fewer dependencies, no licence question.
+- A better rule for next time: "prefer the simpler model unless the gain is at least 0.005".
+
+### 6e. Kaggle submissions
 
 | Date | Model | CV | Shift | Public score |
 |---|---|---:|---:|---:|
@@ -188,7 +203,35 @@ Reported by the mapping agents from reading the code. Confirm each one yourself.
 - One participant's best public gain came from adding a model that *disagrees* with the blend, not from tuning weights ([thread](https://www.kaggle.com/competitions/novartis-breastcancer/discussion/772581)).
 - Shrinking Cox towards published hazard ratios did not help another participant ([thread](https://www.kaggle.com/competitions/novartis-breastcancer/discussion/769465)).
 
-## 8. Interview questions from this stage
+## 8. Explainability
+
+Code: `explain.py`. Rebuild with `python scripts/run_explain.py`, then `python scripts/plot_explain.py`.
+Everything is measured on held-out patients, averaged over 5 folds, and only summaries are saved.
+
+| Tool | Question it answers | Weak spot |
+|---|---|---|
+| Cox coefficients | How strongly does the linear model weigh it? | Correlated features share the credit |
+| Permutation (own code) | How much worse is the ranking if I scramble it? | Noisy; misleading when features are correlated |
+| SHAP | How far does it move each prediction? | Shows importance, not direction, once you average absolute values |
+| LIME | What does a simple model say near this patient? | Depends on how it makes up fake patients |
+| Captum (integrated gradients) | Same as SHAP, for a neural net | Depends on the baseline patient you choose |
+| InterpretML (EBM) | What curve did each feature get? | Only as good as the model: it is a separate model |
+
+![Importance by method](reports/figures/importance_by_method.png)
+![Top features only](reports/figures/top_k_features.png)
+
+**What we found**
+- **Few features matter.** With 5 features picked by SHAP, the Cox + XGBoost blend scores 0.630, against 0.638 with all 38. Five random features give 0.566. The picking happens inside each training fold, so this is a fair test.
+- **Most methods agree on the main features:** masked site code `METALOC4`, time since the last prior drug, age group, last ECOG and time since diagnosis.
+- **LIME disagrees on the top feature.** It gives `METALOC4` 3% while SHAP gives 15%, on the *same* XGBoost model. A likely reason: LIME invents in-between values for a yes/no column.
+- **SHAP is the most stable:** its ranking barely changes between folds (0.87 correlation). Permutation is the least stable (0.45-0.49), because scrambling one feature changes the score by little more than noise.
+
+**Do not over-claim**
+- Important to the *model* does not mean it *causes* progression.
+- `METALOC4` and `RECSTATUS2` are masked. Report them as codes and never guess what they stand for (competition rule).
+- All of this describes registry patients. It may differ in the trial.
+
+## 9. Interview questions from this stage
 
 Answer out loud in under 90 seconds, then write your version.
 
@@ -225,21 +268,27 @@ Answer out loud in under 90 seconds, then write your version.
    > *your answer*
 16. Why fix the number of epochs instead of keeping the best validation epoch?
    > *your answer*
+17. SHAP and LIME disagree on the most important feature of the same model. What do you do?
+   > *your answer*
+18. A doctor asks: "so this feature causes progression?" What do you say?
+   > *your answer*
+19. How would you check that an explanation is actually right?
+   > *your answer*
 
 **Code to explain line by line:** `cindex` in `metric.py`, then `cox_loss`, `martingale_residuals` and `pairwise_loss` in `models.py`.
 
-## 9. My reading notes
+## 10. My reading notes
 
 | Date | Resource | What they did and why | What I doubt |
 |---|---|---|---|
 | | | | |
 
-## 10. Roadmap
+## 11. Roadmap
 
 - [x] Stage 1: data checks, features, metric, tests, first baseline
 - [x] First submission: offline Kaggle notebook, ranked inside each study (public 0.69)
 - [x] Stage 2: validation that imitates the shift (hold out whole patient groups)
 - [x] Stage 3: models, following the map in section 7
 - [ ] Improve: submit the family blend, tune, add features that survive shift
-- [ ] Stage 4: explainability, comparing several libraries on the same model
+- [x] Stage 4: explainability, comparing six approaches (section 8)
 - [ ] Stage 5: engineering (MLflow, FastAPI, Docker, CI, drift checks)
