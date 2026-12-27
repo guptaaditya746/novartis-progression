@@ -6,15 +6,16 @@ from scipy.special import expit
 from scipy.stats import rankdata
 
 
-def cox_loss(beta, X, time, event, l2):
+def cox_loss(beta, X, time, event, l2, weight=1.0):
     """Negative log partial likelihood (Breslow ties) per event, plus an L2 penalty, and its gradient.
 
     X must be sorted by time, longest first, so a running sum covers the risk set
-    (everyone still under observation).
+    (everyone still under observation). A patient with weight 2 counts like two identical patients.
     """
     eta = X @ beta
     shift = eta.max()
-    w = np.exp(eta - shift)
+    w = weight * np.exp(eta - shift)
+    event = weight * event
     # Tied times share one risk set: use the running sum at the end of each tie block.
     end = np.searchsorted(-time, -time, side="right") - 1
     risk_sum = np.cumsum(w)[end]
@@ -49,17 +50,18 @@ class RidgeCox:
     def __init__(self, l2=0.3):
         self.l2 = l2
 
-    def fit(self, X, time, event):
+    def fit(self, X, time, event, weight=None):
+        weight = np.ones(len(X)) if weight is None else np.asarray(weight, float)
         self.scaler = Standardiser().fit(X)
-        result = self._optimise(self.scaler.transform(X), np.asarray(time, float), np.asarray(event, float))
+        result = self._optimise(self.scaler.transform(X), np.asarray(time, float), np.asarray(event, float), weight)
         if not result.success:
             raise RuntimeError(f"{type(self).__name__} fit failed: {result.message}")
         self.beta = result.x
         return self
 
-    def _optimise(self, Z, time, event):
+    def _optimise(self, Z, time, event, weight):
         order = np.argsort(-time, kind="stable")
-        args = (Z[order], time[order], event[order], self.l2)
+        args = (Z[order], time[order], event[order], self.l2, weight[order])
         return minimize(cox_loss, np.zeros(Z.shape[1]), args=args, jac=True, method="L-BFGS-B")
 
     def predict(self, X):
@@ -76,11 +78,11 @@ class XGBCox:
             "colsample_bytree": 0.4, "lambda": 10.0, "seed": seed, "nthread": 2, **params,
         }
 
-    def fit(self, X, time, event):
+    def fit(self, X, time, event, weight=None):
         # XGBoost marks censored patients with a negative time.
         label = np.where(np.asarray(event) == 1, time, -np.asarray(time, float))
         self.columns = list(X)
-        self.model = xgb.train(self.params, xgb.DMatrix(X, label=label), self.rounds)
+        self.model = xgb.train(self.params, xgb.DMatrix(X, label=label, weight=weight), self.rounds)
         return self
 
     def predict(self, X):
@@ -208,7 +210,9 @@ def pairwise_loss(beta, X, first, second, l2):
 class PairwiseRidge(RidgeCox):
     """Same preparation and linear score as RidgeCox, but trained on the pairs the metric counts."""
 
-    def _optimise(self, Z, time, event):
+    def _optimise(self, Z, time, event, weight):
+        if (weight != 1).any():
+            raise NotImplementedError("PairwiseRidge has no patient weights")
         earlier = (time[:, None] < time) | ((time[:, None] == time) & (event == 0))
         first, second = np.nonzero(earlier & (event[:, None] == 1))
         return minimize(pairwise_loss, np.zeros(Z.shape[1]), args=(Z, first, second, self.l2), jac=True, method="L-BFGS-B")

@@ -109,3 +109,11 @@ if __name__ == "__main__":
     intervals(blending.rename(index=lambda name: name[0].upper() + name[1:]), "Learned weights do not beat equal weights",
               "Zero line = equal weights, six models. Bars: 95% intervals that hold for all rows at once.", "blending.png")
     blend_weights()
+    weighting = wide("weighting.csv")
+    order = [f"{family} {power}" for family in ("cox", "xgb", "cox+xgb") for power in ("gentle", "full")]
+    names = {"cox": "Cox", **MODEL_NAMES}
+    weighting = weighting.loc[order].rename(index=lambda n: f"{names[n.split()[0]]}, {n.split()[1]}")
+    intervals(weighting, "Weighting patients by similarity gives no proven gain",
+              "Zero line = the same model, unweighted. Bars: 95% intervals that hold for both versions at once. "
+              "Blue: clear of zero.",
+              "weighting.png")

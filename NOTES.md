@@ -349,6 +349,43 @@ flowchart LR
 - **Method:** a Cox model on the six models' ranks, without negative weights, using out-of-fold scores only. Learning weights on scores of already seen patients would reward the model that overfits most.
 - **Limit:** we tried one way of learning weights. With far more patients, stacking may well win.
 
+### 6k. Domain adaptation: weight training patients by similarity (`scripts/run_weighting.py`)
+
+The idea: if the target patients are older, let older training patients count more. Only the target group's *features* are used, never its outcomes.
+
+```mermaid
+flowchart LR
+    A[Training patients] --> C[Small model:<br/>training or target?]
+    B[Target patients,<br/>features only] --> C
+    C --> D[Looks like the target:<br/>weight up to 10x]
+    C --> E[Looks different:<br/>weight down to 1/10]
+    D --> F[Train Cox and XGBoost<br/>with these weights]
+    E --> F
+```
+
+"Full" uses these weights; "gentle" uses their square root. Both were fixed before seeing any score. Intervals hold for both versions at once.
+
+| Weighted minus unweighted | CV | 95% interval | Shift | 95% interval |
+|---|---:|---|---:|---|
+| Cox, gentle | -0.002 | -0.004 to +0.000 | +0.003 | -0.002 to +0.008 |
+| Cox, full | **-0.005** | -0.008 to -0.001 | -0.000 | -0.009 to +0.008 |
+| XGBoost, gentle | +0.001 | -0.002 to +0.004 | -0.004 | -0.011 to +0.003 |
+| XGBoost, full | +0.000 | -0.005 to +0.005 | -0.008 | -0.018 to +0.003 |
+| Cox + XGBoost, gentle | -0.000 | -0.002 to +0.002 | -0.000 | -0.006 to +0.006 |
+| Cox + XGBoost, full | -0.002 | -0.006 to +0.002 | -0.003 | -0.012 to +0.006 |
+
+![Weighted against unweighted](reports/figures/weighting.png)
+
+- **No proven gain anywhere.** Decision: not adopted. Because Cox + XGBoost did not improve, we did not extend it to the five-family blend.
+- **A likely reason: weighting throws information away.** Full weights leave the information of only 38-62% of the training patients. For "test on recurrent",
+  393 patients count like 163. On random folds there is no shift to correct, so weights only add noise.
+- **Weighting cannot invent patients.** It helps when the target kind exists in training but is rare. De novo and recurrent patients can be told apart almost
+  perfectly (AUC 0.98) even without the columns that define them, so there is little overlap to build on.
+- **What it can never fix:** a feature that means something different in the target group. Weights change *who* counts, not what a feature means.
+- **Two mistakes of mine, fixed before these results.** (1) I left out the last ECOG value as the group-defining column, but baseline + change gives it back; now all
+  three ECOG columns are left out. The conclusion was the same in both runs. (2) I tried to measure how different the real trial patients are, but the local `test.csv`
+  is a 6-patient placeholder. That question can only be asked inside a Kaggle notebook.
+
 ## 7. Models map
 
 **The big idea:** most algorithms cannot handle "we stopped watching this patient". Each family below solves that differently.
@@ -552,7 +589,7 @@ Every step ends with a result in these notes, whether it worked or not.
 - [x] A. **Is the gain real?** Only for the five-family blend, on random patients (6f)
 - [x] B. **Tuning done honestly:** no gain. Tuned XGBoost is worse than our simple settings on both tests (6h)
 - [x] C. **Features that survive shift:** none of nine new groups is proven, none adopted (6g)
-- [ ] D. **Domain adaptation:** weight training patients by similarity to the target group
+- [x] D. **Domain adaptation:** weighting training patients by similarity gives no proven gain (6k)
 - [x] E. **Blending:** learned weights do not beat equal weights (6j)
 - [x] F. **Beyond the C-index:** percentages are about right on random patients, but 6-10 points off on new kinds of patients (6i)
 - [x] G. **API:** percentiles now come from out-of-fold predictions
