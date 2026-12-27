@@ -27,6 +27,8 @@ The user's Slurm policy (`~/thesis/thesis-research-agent/docs/slurm-execution-po
 - One run is one job. No heavy work on the login node, no `nohup`, no steps inside the user's own interactive jobs.
 - Home and repo are on Ceph, and a blocked Ceph can hang a node. Locks, caches, environments and temporary files go to `/var/tmp`. Never wait on a lock on Ceph.
 - If a node hangs: start nothing new, cancel only our own job, and tell the user.
+- Job 15511 on gammaweb06 (3g.20gb slice, 32 CPUs, ends 28 Dec 2026 08:15) was offered by the user for this project. Run steps in it, one at a time, with
+  `[GPU=1] bash cluster/in_job.sh 15511 nv-<stage> <script>`. Never touch other jobs. When it has ended, use `sbatch`.
 - GPU only for TabPFN and SurvivalPFN, smallest first: `--gres=gpu:2g.10gb:1`, then `gpu:3g.20gb:1`. Never H100. No second GPU without asking.
 - Smoke test every new launcher first. Submit, return, then check with `squeue`/`sacct`; no long waits.
 - Afterwards: check that the job ended, the results are in `reports/`, and `/var/tmp/$USER-novartis/run-*` is gone.

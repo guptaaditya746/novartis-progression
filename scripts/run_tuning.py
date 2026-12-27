@@ -82,10 +82,11 @@ def main():
             out[(test, family)] = compare(scores[[family, f"{family} tuned"]], family).loc[f"{family} tuned"]
     result = pd.DataFrame(out).T[["score", "gain", "low", "high"]]
     result.round(5).to_csv(ROOT / "reports/tuning.csv")
-    best["inner_default"] = [table.query("split == @s and family == @f")["inner"].iloc[0] for s, f in best.index]
+    best["inner_default"] = table.groupby(["split", "family"])["inner"].first()  # the first setting is the current one
     best.round(5).to_csv(ROOT / "reports/tuning_choices.csv")
     print(result.astype(float).round(4).to_string())
-    print("gain promised by the inner folds:\n", (best["inner"] - best["inner_default"]).groupby("family").mean().round(4).to_string())
+    promised = (best["inner"] - best["inner_default"]).groupby("family").mean()
+    print("gain promised by the inner folds:", promised.round(4).to_dict())
 
 
 if __name__ == "__main__":

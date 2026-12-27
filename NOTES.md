@@ -382,7 +382,7 @@ Done: data checks, features, 13 models, shift tests, 2 submissions (public 0.70)
 Every step ends with a result in these notes, whether it worked or not.
 
 - [x] A. **Is the gain real?** Only for the five-family blend, on random patients (6f)
-- [ ] B. **Tuning done honestly:** nested cross-validation, tuned against default settings
+- [ ] B. **Tuning done honestly:** nested cross-validation, tuned against default settings. **Next step:** `scripts/run_tuning.py` is written and dry-run, but the full run (40 settings, 21 splits) has not been done
 - [x] C. **Features that survive shift:** none of nine new groups is proven, none adopted (6g)
 - [ ] D. **Domain adaptation:** weight training patients by similarity to the target group
 - [ ] E. **Blending:** equal weights against learned weights (stacking)
