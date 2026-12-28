@@ -531,7 +531,7 @@ Reported by the mapping agents from reading the code. Confirm each one yourself.
 - **Licences** ([thread](https://www.kaggle.com/competitions/novartis-breastcancer/discussion/769844)): they advise against *data* under non-commercial licences. The same reasoning likely applies to model weights, so avoid TabPFN 2.5 and newer. TabPFN v2 has been asked about, with no answer yet.
 - **Test features** ([thread](https://www.kaggle.com/competitions/novartis-breastcancer/discussion/771221)): using them without labels, inside the notebook, is generally acceptable.
 - **AI assistants** ([thread](https://www.kaggle.com/competitions/novartis-breastcancer/discussion/772695)): whether they may see patient-level rows is **unanswered**. Safe habit: share code and aggregate results only, never patient rows.
-- **Code sharing:** no private sharing outside your team, so this repo stays private. Public sharing on Kaggle, for everyone, is allowed.
+- **Code sharing:** no private sharing outside your team. Public sharing on Kaggle, for everyone, is allowed. The user made this repo public on 28 December 2026.
 - **Releasing a model** (official rules, read 27 Dec 2026): not required; only winners hand over code, to Novartis. The data is "competition use only" and must not be redistributed.
   The rules do not say whether a trained model counts, so ask in the forum first. **Never publish the fitted TabPFN blend: it stores the training patients.** Plan: release code only, after the deadline.
 

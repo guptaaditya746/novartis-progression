@@ -13,7 +13,7 @@ The user must be able to explain everything: prefer simple code, and explain in 
 
 ## Rules
 - Never print patient rows or IDs, only aggregates. Whether AI assistants may see patient rows is an open question to the organisers.
-- `data/`, `resources/`, `artifacts/` stay out of git. The repo stays private: no private code sharing outside the team.
+- `data/`, `resources/`, `artifacts/` stay out of git. The repo is public since 28 December 2026 (the user's decision): only aggregates, never patient rows or IDs, in any file or commit.
 - Masked columns are codes. Never guess what they mean.
 - No TabPFN 2.5 or newer (non-commercial licence).
 - Kaggle: 3 submissions a day. Submit only when a change wins on both local tests, never to tune on the leaderboard.

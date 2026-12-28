@@ -96,4 +96,4 @@ The same runs are in a local MLflow database. Browse them with `.venv/bin/mlflow
 | `reports/` | Scores per model and per fold |
 
 Competition rules forbid redistributing the data and privately sharing code outside the team.
-`data/` and `resources/` are git-ignored; keep this repo private while the competition runs.
+`data/` and `resources/` are git-ignored and never part of this repo.
