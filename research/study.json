@@ -1,0 +1,15 @@
+{
+  "project": "novartis-progression",
+  "title": "Survival model simplification",
+  "parameter": "distillation weight",
+  "grid": [
+    0.25,
+    0.5,
+    0.75
+  ],
+  "metric": "concordance index",
+  "direction": "max",
+  "group": "independent validation cohort",
+  "baseline": "full submitted blend",
+  "candidate": "distilled survival model"
+}

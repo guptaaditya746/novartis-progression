@@ -1,5 +1,7 @@
 # Novartis progression
 
+[Research guide](research/README.md) · [Paper draft](research/manuscript.md) · [Remote runs](research/REMOTE.md)
+
 [![CI](https://github.com/guptaaditya746/novartis-progression/actions/workflows/ci.yml/badge.svg)](https://github.com/guptaaditya746/novartis-progression/actions/workflows/ci.yml)
 
 Ranking breast cancer patients by risk of earlier progression, from their first 99 days of treatment.
